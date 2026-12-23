@@ -48,12 +48,11 @@ body {
 
 .server.active {
   background: #7955ed;
-  border-radius: 14px;
 }
 
 /* CHANNEL SIDEBAR */
 .channels {
-  width: 225px;
+  width: 220px;
   background: #191b29;
   padding: 20px 14px;
 }
@@ -103,15 +102,26 @@ body {
   border-bottom: 1px solid #292b3b;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   padding: 0 22px;
   font-weight: bold;
 }
 
-.chat-header span {
+.channel-title span {
   color: #9678ff;
   margin-right: 8px;
 }
 
+.profile-button {
+  background: #303047;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+/* MESSAGES */
 .messages {
   flex: 1;
   overflow-y: auto;
@@ -212,11 +222,6 @@ body {
   font-size: 12px;
 }
 
-.online {
-  color: #55d99b;
-  font-size: 10px;
-}
-
 /* MOBILE */
 @media (max-width: 750px) {
   .members {
@@ -253,7 +258,7 @@ body {
   }
 
   .chat-header {
-    padding: 0 12px;
+    padding: 0 10px;
   }
 }
 </style>
@@ -288,49 +293,15 @@ body {
   <main class="chat">
 
     <header class="chat-header">
-      <span>#</span>
-      <div id="channel-title">general</div>
+      <div class="channel-title">
+        <span>#</span><span id="channel-title">general</span>
+      </div>
+      <button class="profile-button" id="profile-button">
+        👤 Username
+      </button>
     </header>
 
-    <section class="messages" id="messages">
-
-      <div class="message">
-        <div class="avatar">A</div>
-        <div class="message-content">
-          <div class="message-name">
-            Alex <span class="message-time">Today</span>
-          </div>
-          <div class="message-text">
-            Welcome to Chat Lounge! 👋
-          </div>
-        </div>
-      </div>
-
-      <div class="message">
-        <div class="avatar">J</div>
-        <div class="message-content">
-          <div class="message-name">
-            Jordan <span class="message-time">Today</span>
-          </div>
-          <div class="message-text">
-            This place looks awesome!
-          </div>
-        </div>
-      </div>
-
-      <div class="message">
-        <div class="avatar">S</div>
-        <div class="message-content">
-          <div class="message-name">
-            Sam <span class="message-time">Today</span>
-          </div>
-          <div class="message-text">
-            What is everyone up to?
-          </div>
-        </div>
-      </div>
-
-    </section>
+    <section class="messages" id="messages"></section>
 
     <div class="input-area">
       <form class="input-box" id="message-form">
@@ -339,6 +310,7 @@ body {
           type="text"
           placeholder="Message #general..."
           autocomplete="off"
+          maxlength="1000"
         >
         <button type="submit">Send</button>
       </form>
@@ -347,36 +319,51 @@ body {
   </main>
 
   <aside class="members">
-    <div class="section">ONLINE — 3</div>
-
+    <div class="section">YOUR PROFILE</div>
     <div class="member">
-      <div class="avatar">A</div>
-      Alex
+      <div class="avatar" id="profile-avatar">G</div>
+      <span id="profile-name">Guest</span>
     </div>
-
-    <div class="member">
-      <div class="avatar">J</div>
-      Jordan
-    </div>
-
-    <div class="member">
-      <div class="avatar">S</div>
-      Sam
-    </div>
+    <div class="section">MEMBERS</div>
+    <div class="member">🟢 Online</div>
   </aside>
 
 </div>
 
 <script>
+/* USERNAME */
 
-<script>
 let username = localStorage.getItem("chatUsername");
 
 if (!username) {
-  username = prompt("Welcome to Chat Lounge! Choose a username:") || "Guest";
-  username = username.trim().slice(0, 20) || "Guest";
+  username = prompt("Welcome to Chat Lounge! Choose a username:");
+  username = (username || "Guest").trim().slice(0, 20) || "Guest";
   localStorage.setItem("chatUsername", username);
 }
+
+const profileButton = document.getElementById("profile-button");
+const profileName = document.getElementById("profile-name");
+const profileAvatar = document.getElementById("profile-avatar");
+
+function updateProfile() {
+  profileButton.textContent = "👤 " + username;
+  profileName.textContent = username;
+  profileAvatar.textContent = username.charAt(0).toUpperCase();
+}
+
+updateProfile();
+
+profileButton.addEventListener("click", function() {
+  const newName = prompt("Choose a new username:", username);
+
+  if (newName && newName.trim()) {
+    username = newName.trim().slice(0, 20);
+    localStorage.setItem("chatUsername", username);
+    updateProfile();
+  }
+});
+
+/* CHAT ROOMS */
 
 let currentChannel = "general";
 
@@ -384,17 +371,38 @@ const messages = document.getElementById("messages");
 const input = document.getElementById("message-input");
 const form = document.getElementById("message-form");
 
-const channelNames = ["general", "gaming", "music", "memes"];
+let roomMessages = {};
 
-const roomMessages = JSON.parse(
-  localStorage.getItem("chatMessages") || "{}"
-);
-
-function saveMessages() {
-  localStorage.setItem("chatMessages", JSON.stringify(roomMessages));
+try {
+  roomMessages = JSON.parse(
+    localStorage.getItem("chatMessages") || "{}"
+  ) || {};
+} catch (error) {
+  roomMessages = {};
 }
 
-function renderMessages() {
+const channels = ["general", "gaming", "music", "memes"];
+
+channels.forEach(channel => {
+  if (!Array.isArray(roomMessages[channel])) {
+    roomMessages[channel] = [{
+      user: "Chat Lounge",
+      text: "Welcome to #" + channel + "! Start chatting.",
+      time: "Welcome"
+    }];
+  }
+});
+
+function saveMessages() {
+  localStorage.setItem(
+    "chatMessages",
+    JSON.stringify(roomMessages)
+  );
+}
+
+/* DISPLAY MESSAGES */
+
+function displayMessages() {
   messages.innerHTML = "";
 
   const room = roomMessages[currentChannel] || [];
@@ -436,10 +444,14 @@ function renderMessages() {
   messages.scrollTop = messages.scrollHeight;
 }
 
-function addMessage(text) {
-  if (!roomMessages[currentChannel]) {
-    roomMessages[currentChannel] = [];
-  }
+/* SEND MESSAGES */
+
+form.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const text = input.value.trim();
+
+  if (!text) return;
 
   roomMessages[currentChannel].push({
     user: username,
@@ -451,27 +463,20 @@ function addMessage(text) {
   });
 
   saveMessages();
-  renderMessages();
-}
+  displayMessages();
 
-form.addEventListener("submit", function(event) {
-  event.preventDefault();
-
-  const text = input.value.trim();
-
-  if (!text) return;
-
-  addMessage(text);
   input.value = "";
   input.focus();
 });
+
+/* SWITCH CHANNELS */
 
 document.querySelectorAll(".channel[data-channel]")
 .forEach(channel => {
   channel.addEventListener("click", function() {
     currentChannel = this.dataset.channel;
 
-    document.querySelectorAll(".channel")
+    document.querySelectorAll(".channel[data-channel]")
       .forEach(item => item.classList.remove("active"));
 
     this.classList.add("active");
@@ -481,24 +486,14 @@ document.querySelectorAll(".channel[data-channel]")
 
     input.placeholder = "Message #" + currentChannel + "...";
 
-    renderMessages();
+    displayMessages();
   });
 });
 
-// Give every room its own welcome message.
-channelNames.forEach(channel => {
-  if (!roomMessages[channel]) {
-    roomMessages[channel] = [{
-      user: "Chat Lounge",
-      text: "Welcome to #" + channel + "! Start chatting.",
-      time: "Welcome"
-    }];
-  }
-});
+/* START APP */
 
 saveMessages();
-renderMessages();
-</script>
+displayMessages();
 
 </script>
 
