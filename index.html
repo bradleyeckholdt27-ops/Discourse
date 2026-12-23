@@ -7,27 +7,19 @@
 <title>Chat Lounge</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-* { box-sizing: border-box; }
+* { box-sizing:border-box; }
 body { margin:0; background:#313338; color:#f2f3f5; font-family:Arial,sans-serif; }
-button,input { font:inherit; }
+button,input,select { font:inherit; }
 button { cursor:pointer; }
 .hidden { display:none !important; }
-
-.auth-screen {
-  min-height:100vh; display:flex; justify-content:center;
-  align-items:center; padding:20px; background:#1e1f22;
-}
+.auth-screen { min-height:100vh; display:flex; justify-content:center; align-items:center; padding:20px; background:#1e1f22; }
 .auth-card { width:100%; max-width:410px; background:#2b2d31; padding:32px; border-radius:12px; }
 .auth-card h1,.auth-card p { text-align:center; }
 .auth-card p { color:#b5bac1; }
-.auth-card input {
-  width:100%; padding:13px; margin:8px 0;
-  background:#1e1f22; color:white; border:1px solid #444; border-radius:6px;
-}
+.auth-card input { width:100%; padding:13px; margin:8px 0; background:#1e1f22; color:white; border:1px solid #444; border-radius:6px; }
 .primary { width:100%; padding:13px; margin-top:12px; background:#5865f2; color:white; border:0; border-radius:6px; font-weight:bold; }
 .switch { background:none; border:0; color:#8ea1ff; margin-top:18px; width:100%; }
 #authStatus { color:#f0b232; font-size:13px; line-height:1.5; }
-
 .app { display:flex; height:100vh; }
 .servers { width:68px; background:#1e1f22; padding:12px 10px; display:flex; flex-direction:column; align-items:center; gap:12px; }
 .server { width:46px; height:46px; border-radius:50%; background:#36393f; display:grid; place-items:center; font-size:23px; }
@@ -58,13 +50,12 @@ button { cursor:pointer; }
 .members h3 { color:#949ba4; font-size:12px; }
 .member { margin:18px 0; color:#dbdee1; overflow-wrap:anywhere; }
 .status { color:#23a55a; margin-right:8px; }
-
 .admin-panel { flex:1; overflow-y:auto; padding:20px; }
 .admin-panel h2 { margin-top:0; }
 .admin-panel p { color:#b5bac1; }
 .admin-toolbar { display:flex; gap:10px; flex-wrap:wrap; margin:15px 0; }
 .admin-table-wrap { overflow-x:auto; }
-.admin-table { width:100%; border-collapse:collapse; min-width:650px; }
+.admin-table { width:100%; border-collapse:collapse; min-width:750px; }
 .admin-table th,.admin-table td { text-align:left; padding:12px 9px; border-bottom:1px solid #484a52; }
 .admin-table th { color:#b5bac1; font-size:13px; }
 .admin-table td { font-size:13px; overflow-wrap:anywhere; }
@@ -73,7 +64,9 @@ button { cursor:pointer; }
 .delete-button { background:#da373c; color:white; border:0; border-radius:5px; padding:5px 8px; margin-top:5px; font-size:11px; }
 .back-button { background:#404249; color:white; border:0; border-radius:5px; padding:9px 13px; }
 .admin-status { color:#f0b232; margin:12px 0; white-space:pre-wrap; }
-
+.ban-controls { display:flex; flex-direction:column; gap:6px; min-width:130px; }
+.ban-controls select { background:#383a40; color:white; border:1px solid #555; border-radius:5px; padding:7px; width:100%; }
+.ban-controls button { width:100%; }
 @media(max-width:750px) {
   .members { display:none; }
   .channels { width:175px; }
@@ -142,7 +135,6 @@ button { cursor:pointer; }
       <span id="topIcon">#</span><span id="channelTitle">general</span>
     </header>
     <div id="notice">Connecting...</div>
-
     <div class="messages" id="messages"></div>
 
     <section class="admin-panel hidden" id="adminPanel">
@@ -161,7 +153,7 @@ button { cursor:pointer; }
               <th>Email</th>
               <th>Joined</th>
               <th>Status</th>
-              <th>Action</th>
+              <th>Ban controls</th>
             </tr>
           </thead>
           <tbody id="memberRows"></tbody>
@@ -187,7 +179,6 @@ button { cursor:pointer; }
 <script>
 const SUPABASE_URL = "https://wlbahdtwpysrpvkdvtjy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_7srA5TxQxIxtbYgeJ982CA_zED0d2nB";
-
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
@@ -544,55 +535,106 @@ async function loadMembers() {
       : "Unknown";
 
     const statusCell = document.createElement("td");
-    statusCell.textContent = member.is_banned ? "Banned" : "Active";
+
+    if (!member.is_banned) {
+      statusCell.textContent = "Active";
+    } else if (member.ban_expires_at) {
+      statusCell.textContent = "Banned until " +
+        new Date(member.ban_expires_at).toLocaleString();
+    } else {
+      statusCell.textContent = "Permanently banned";
+    }
 
     const actionCell = document.createElement("td");
 
-    const actionButton = document.createElement("button");
-    actionButton.className = member.is_banned ? "unban-button" : "ban-button";
-    actionButton.textContent = member.is_banned ? "Unban" : "Ban";
-
     if (member.user_id === currentUser.id) {
-      actionButton.disabled = true;
-      actionButton.textContent = "Your account";
+      const ownAccount = document.createElement("span");
+      ownAccount.textContent = "Your account";
+      actionCell.appendChild(ownAccount);
+    } else if (member.is_banned) {
+      const unbanButton = document.createElement("button");
+      unbanButton.className = "unban-button";
+      unbanButton.textContent = "Unban";
+      unbanButton.addEventListener("click", () =>
+        unbanMember(member.user_id, member.username)
+      );
+      actionCell.appendChild(unbanButton);
     } else {
-      actionButton.addEventListener("click", () => {
-        if (member.is_banned) unbanMember(member.user_id);
-        else banMember(member.user_id, member.username);
-      });
+      const controls = document.createElement("div");
+      controls.className = "ban-controls";
+
+      const durationSelect = document.createElement("select");
+      durationSelect.innerHTML = `
+        <option value="1hour">1 hour</option>
+        <option value="24hours">24 hours</option>
+        <option value="7days">7 days</option>
+        <option value="permanent">Permanent</option>
+      `;
+
+      const banButton = document.createElement("button");
+      banButton.className = "ban-button";
+      banButton.textContent = "Ban";
+
+      banButton.addEventListener("click", () =>
+        banMember(member.user_id, member.username, durationSelect.value)
+      );
+
+      controls.append(durationSelect, banButton);
+      actionCell.appendChild(controls);
     }
 
-    actionCell.appendChild(actionButton);
     row.append(usernameCell, emailCell, dateCell, statusCell, actionCell);
     rows.appendChild(row);
   });
 }
 
-async function banMember(userId, username) {
+async function banMember(userId, username, duration) {
   if (!isAdmin) return;
-  if (!confirm("Ban " + username + " from Chat Lounge?")) return;
 
-  const { error } = await db.from("banned_users").insert({
+  const durations = {
+    "1hour": { label: "1 hour", milliseconds: 60 * 60 * 1000 },
+    "24hours": { label: "24 hours", milliseconds: 24 * 60 * 60 * 1000 },
+    "7days": { label: "7 days", milliseconds: 7 * 24 * 60 * 60 * 1000 },
+    "permanent": { label: "permanently", milliseconds: null }
+  };
+
+  const selected = durations[duration];
+  if (!selected) return;
+
+  if (!confirm("Ban " + username + " for " + selected.label + "?")) return;
+
+  const now = new Date();
+  const expiresAt = selected.milliseconds === null
+    ? null
+    : new Date(now.getTime() + selected.milliseconds).toISOString();
+
+  const { error } = await db.from("banned_users").upsert({
     user_id: userId,
-    reason: "Banned by an administrator"
+    reason: "Banned by an administrator",
+    banned_at: now.toISOString(),
+    expires_at: expiresAt
+  }, {
+    onConflict: "user_id"
   });
 
   if (error) {
-    document.getElementById("adminStatus").textContent = "Could not ban member: " + error.message;
+    document.getElementById("adminStatus").textContent =
+      "Could not ban member: " + error.message;
     return;
   }
 
   await loadMembers();
 }
 
-async function unbanMember(userId) {
+async function unbanMember(userId, username) {
   if (!isAdmin) return;
-  if (!confirm("Unban this member?")) return;
+  if (!confirm("Unban " + (username || "this member") + "?")) return;
 
   const { error } = await db.from("banned_users").delete().eq("user_id", userId);
 
   if (error) {
-    document.getElementById("adminStatus").textContent = "Could not unban member: " + error.message;
+    document.getElementById("adminStatus").textContent =
+      "Could not unban member: " + error.message;
     return;
   }
 
