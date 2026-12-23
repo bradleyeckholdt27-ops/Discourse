@@ -64,8 +64,8 @@ button { cursor:pointer; }
 .delete-button { background:#da373c; color:white; border:0; border-radius:5px; padding:5px 8px; margin-top:5px; font-size:11px; }
 .back-button { background:#404249; color:white; border:0; border-radius:5px; padding:9px 13px; }
 .admin-status { color:#f0b232; margin:12px 0; white-space:pre-wrap; }
-.ban-controls { display:flex; flex-direction:column; gap:6px; min-width:130px; }
-.ban-controls select { background:#383a40; color:white; border:1px solid #555; border-radius:5px; padding:7px; width:100%; }
+.ban-controls { display:flex; flex-direction:column; gap:6px; min-width:160px; }
+.ban-controls input { background:#383a40; color:white; border:1px solid #555; border-radius:5px; padding:9px; width:100%; min-width:160px; }
 .ban-controls button { width:100%; }
 @media(max-width:750px) {
   .members { display:none; }
@@ -563,23 +563,21 @@ async function loadMembers() {
       const controls = document.createElement("div");
       controls.className = "ban-controls";
 
-      const durationSelect = document.createElement("select");
-      durationSelect.innerHTML = `
-        <option value="1hour">1 hour</option>
-        <option value="24hours">24 hours</option>
-        <option value="7days">7 days</option>
-        <option value="permanent">Permanent</option>
-      `;
+      const durationInput = document.createElement("input");
+      durationInput.type = "text";
+      durationInput.placeholder = "Example: 3 days";
+      durationInput.value = "1 hour";
+      durationInput.setAttribute("aria-label", "Ban duration");
 
       const banButton = document.createElement("button");
       banButton.className = "ban-button";
       banButton.textContent = "Ban";
 
       banButton.addEventListener("click", () =>
-        banMember(member.user_id, member.username, durationSelect.value)
+        banMember(member.user_id, member.username, durationInput.value)
       );
 
-      controls.append(durationSelect, banButton);
+      controls.append(durationInput, banButton);
       actionCell.appendChild(controls);
     }
 
@@ -591,22 +589,72 @@ async function loadMembers() {
 async function banMember(userId, username, duration) {
   if (!isAdmin) return;
 
-  const durations = {
-    "1hour": { label: "1 hour", milliseconds: 60 * 60 * 1000 },
-    "24hours": { label: "24 hours", milliseconds: 24 * 60 * 60 * 1000 },
-    "7days": { label: "7 days", milliseconds: 7 * 24 * 60 * 60 * 1000 },
-    "permanent": { label: "permanently", milliseconds: null }
-  };
+  const input = duration.trim().toLowerCase();
 
-  const selected = durations[duration];
-  if (!selected) return;
+  let expiresAt = null;
+  let description = "permanently";
 
-  if (!confirm("Ban " + username + " for " + selected.label + "?")) return;
+  if (input !== "permanent") {
+    const match = input.match(/^(\d+(?:\.\d+)?)\s*(minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mos?|years?|yrs?|y)$/i);
+
+    if (!match) {
+      document.getElementById("adminStatus").textContent =
+        "Enter a duration like 30 minutes, 5 hours, 3 days, or permanent.";
+      return;
+    }
+
+    const amount = Number(match[1]);
+    const unit = match[2].toLowerCase();
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      document.getElementById("adminStatus").textContent =
+        "The duration must be greater than zero.";
+      return;
+    }
+
+    const multipliers = {
+      m: 60000,
+      minute: 60000,
+      minutes: 60000,
+      min: 60000,
+      mins: 60000,
+      h: 3600000,
+      hour: 3600000,
+      hours: 3600000,
+      hr: 3600000,
+      hrs: 3600000,
+      d: 86400000,
+      day: 86400000,
+      days: 86400000,
+      w: 604800000,
+      week: 604800000,
+      weeks: 604800000,
+      mo: 2592000000,
+      mos: 2592000000,
+      month: 2592000000,
+      months: 2592000000,
+      y: 31536000000,
+      yr: 31536000000,
+      yrs: 31536000000,
+      year: 31536000000,
+      years: 31536000000
+    };
+
+    const milliseconds = amount * multipliers[unit];
+
+    if (!Number.isFinite(milliseconds) || milliseconds > 100 * 365.25 * 86400000) {
+      document.getElementById("adminStatus").textContent =
+        "Please enter a valid duration of 100 years or less.";
+      return;
+    }
+
+    expiresAt = new Date(Date.now() + milliseconds).toISOString();
+    description = input;
+  }
+
+  if (!confirm("Ban " + username + " for " + description + "?")) return;
 
   const now = new Date();
-  const expiresAt = selected.milliseconds === null
-    ? null
-    : new Date(now.getTime() + selected.milliseconds).toISOString();
 
   const { error } = await db.from("banned_users").upsert({
     user_id: userId,
