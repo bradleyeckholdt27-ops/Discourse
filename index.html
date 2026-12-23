@@ -368,9 +368,91 @@ body {
 </div>
 
 <script>
-const form = document.getElementById("message-form");
-const input = document.getElementById("message-input");
+
+<script>
+let username = localStorage.getItem("chatUsername");
+
+if (!username) {
+  username = prompt("Welcome to Chat Lounge! Choose a username:") || "Guest";
+  username = username.trim().slice(0, 20) || "Guest";
+  localStorage.setItem("chatUsername", username);
+}
+
+let currentChannel = "general";
+
 const messages = document.getElementById("messages");
+const input = document.getElementById("message-input");
+const form = document.getElementById("message-form");
+
+const channelNames = ["general", "gaming", "music", "memes"];
+
+const roomMessages = JSON.parse(
+  localStorage.getItem("chatMessages") || "{}"
+);
+
+function saveMessages() {
+  localStorage.setItem("chatMessages", JSON.stringify(roomMessages));
+}
+
+function renderMessages() {
+  messages.innerHTML = "";
+
+  const room = roomMessages[currentChannel] || [];
+
+  room.forEach(msg => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "message";
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = msg.user.charAt(0).toUpperCase();
+
+    const content = document.createElement("div");
+    content.className = "message-content";
+
+    const name = document.createElement("div");
+    name.className = "message-name";
+    name.textContent = msg.user;
+
+    const time = document.createElement("span");
+    time.className = "message-time";
+    time.textContent = msg.time;
+
+    name.appendChild(time);
+
+    const body = document.createElement("div");
+    body.className = "message-text";
+    body.textContent = msg.text;
+
+    content.appendChild(name);
+    content.appendChild(body);
+
+    wrapper.appendChild(avatar);
+    wrapper.appendChild(content);
+
+    messages.appendChild(wrapper);
+  });
+
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function addMessage(text) {
+  if (!roomMessages[currentChannel]) {
+    roomMessages[currentChannel] = [];
+  }
+
+  roomMessages[currentChannel].push({
+    user: username,
+    text: text,
+    time: new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    })
+  });
+
+  saveMessages();
+  renderMessages();
+}
 
 form.addEventListener("submit", function(event) {
   event.preventDefault();
@@ -379,54 +461,45 @@ form.addEventListener("submit", function(event) {
 
   if (!text) return;
 
-  const message = document.createElement("div");
-  message.className = "message";
-
-  const avatar = document.createElement("div");
-  avatar.className = "avatar";
-  avatar.textContent = "Y";
-
-  const content = document.createElement("div");
-  content.className = "message-content";
-
-  const name = document.createElement("div");
-  name.className = "message-name";
-  name.textContent = "You";
-
-  const time = document.createElement("span");
-  time.className = "message-time";
-  time.textContent = "Just now";
-  name.appendChild(time);
-
-  const body = document.createElement("div");
-  body.className = "message-text";
-  body.textContent = text;
-
-  content.appendChild(name);
-  content.appendChild(body);
-  message.appendChild(avatar);
-  message.appendChild(content);
-
-  messages.appendChild(message);
-
+  addMessage(text);
   input.value = "";
-  messages.scrollTop = messages.scrollHeight;
+  input.focus();
 });
 
 document.querySelectorAll(".channel[data-channel]")
 .forEach(channel => {
   channel.addEventListener("click", function() {
+    currentChannel = this.dataset.channel;
+
     document.querySelectorAll(".channel")
       .forEach(item => item.classList.remove("active"));
 
     this.classList.add("active");
 
-    const name = this.dataset.channel;
-    document.getElementById("channel-title").textContent = name;
-    input.placeholder = "Message #" + name + "...";
-    messages.innerHTML = "";
+    document.getElementById("channel-title").textContent =
+      currentChannel;
+
+    input.placeholder = "Message #" + currentChannel + "...";
+
+    renderMessages();
   });
 });
+
+// Give every room its own welcome message.
+channelNames.forEach(channel => {
+  if (!roomMessages[channel]) {
+    roomMessages[channel] = [{
+      user: "Chat Lounge",
+      text: "Welcome to #" + channel + "! Start chatting.",
+      time: "Welcome"
+    }];
+  }
+});
+
+saveMessages();
+renderMessages();
+</script>
+
 </script>
 
 </body>
