@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,119 +8,83 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 * { box-sizing: border-box; }
-body {
-  margin: 0; background: #313338; color: #f2f3f5;
-  font-family: Arial, sans-serif;
-}
-button, input { font: inherit; }
-button { cursor: pointer; }
-.hidden { display: none !important; }
+body { margin:0; background:#313338; color:#f2f3f5; font-family:Arial,sans-serif; }
+button,input { font:inherit; }
+button { cursor:pointer; }
+.hidden { display:none !important; }
 
 .auth-screen {
-  min-height: 100vh; display: flex; justify-content: center;
-  align-items: center; padding: 20px;
-  background: #1e1f22;
+  min-height:100vh; display:flex; justify-content:center;
+  align-items:center; padding:20px; background:#1e1f22;
 }
-.auth-card {
-  width: 100%; max-width: 410px; background: #2b2d31;
-  padding: 32px; border-radius: 12px;
-}
-.auth-card h1 { text-align: center; margin-top: 0; }
-.auth-card p { text-align: center; color: #b5bac1; }
+.auth-card { width:100%; max-width:410px; background:#2b2d31; padding:32px; border-radius:12px; }
+.auth-card h1,.auth-card p { text-align:center; }
+.auth-card p { color:#b5bac1; }
 .auth-card input {
-  width: 100%; padding: 13px; margin: 8px 0;
-  background: #1e1f22; color: white; border: 1px solid #444;
-  border-radius: 6px; outline: none;
+  width:100%; padding:13px; margin:8px 0;
+  background:#1e1f22; color:white; border:1px solid #444; border-radius:6px;
 }
-.primary {
-  width: 100%; padding: 13px; margin-top: 12px;
-  background: #5865f2; color: white; border: none;
-  border-radius: 6px; font-weight: bold;
-}
-.primary:hover { background: #4752c4; }
-.switch {
-  background: none; border: none; color: #8ea1ff;
-  margin-top: 18px; width: 100%;
-}
-#authStatus { color: #f0b232; font-size: 13px; line-height: 1.5; }
+.primary { width:100%; padding:13px; margin-top:12px; background:#5865f2; color:white; border:0; border-radius:6px; font-weight:bold; }
+.switch { background:none; border:0; color:#8ea1ff; margin-top:18px; width:100%; }
+#authStatus { color:#f0b232; font-size:13px; line-height:1.5; }
 
-.app { display: flex; height: 100vh; }
-.servers {
-  width: 68px; background: #1e1f22; padding: 12px 10px;
-  display: flex; flex-direction: column; align-items: center; gap: 12px;
-}
-.server {
-  width: 46px; height: 46px; border-radius: 50%;
-  background: #36393f; display: grid; place-items: center;
-  font-size: 23px;
-}
-.server.active { background: #5865f2; border-radius: 15px; }
-.channels {
-  width: 225px; background: #2b2d31; padding: 20px 12px;
-}
-.brand { font-size: 20px; font-weight: bold; margin: 0 0 25px 8px; }
-.section { color: #949ba4; font-size: 12px; margin: 22px 8px 9px; }
-.channel {
-  padding: 11px; border-radius: 6px; cursor: pointer;
-  color: #b5bac1; margin-bottom: 4px;
-}
-.channel:hover, .channel.active { background: #404249; color: white; }
-.account {
-  border-top: 1px solid #41434a; margin-top: 25px;
-  padding-top: 15px; overflow-wrap: anywhere;
-}
-.account-name { font-weight: bold; margin: 8px; }
-.small-button {
-  background: #404249; border: none; color: white;
-  border-radius: 5px; padding: 8px 10px; margin: 5px 3px;
-}
-.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.top {
-  height: 60px; border-bottom: 1px solid #25262a;
-  display: flex; align-items: center; padding: 0 20px;
-  font-weight: bold; gap: 10px;
-}
-.messages { flex: 1; overflow-y: auto; padding: 20px; }
-.message { display: flex; gap: 12px; margin-bottom: 20px; }
-.avatar {
-  width: 40px; height: 40px; border-radius: 50%;
-  background: #5865f2; display: grid; place-items: center;
-  font-weight: bold; flex-shrink: 0;
-}
-.message-name { font-weight: bold; margin-bottom: 5px; }
-.message-time { color: #949ba4; font-size: 11px; margin-left: 8px; }
-.message-content { color: #dbdee1; overflow-wrap: anywhere; white-space: pre-wrap; }
-.composer { padding: 15px 20px 22px; }
-.composer form {
-  display: flex; background: #383a40; border-radius: 9px;
-  padding: 5px; gap: 8px;
-}
-.composer input {
-  flex: 1; min-width: 0; border: none; outline: none;
-  background: transparent; color: white; padding: 12px;
-}
-.composer button {
-  border: none; background: #5865f2; color: white;
-  padding: 0 20px; border-radius: 7px; font-weight: bold;
-}
-#notice { color: #f0b232; font-size: 12px; padding: 7px 20px; }
-.members {
-  width: 175px; background: #2b2d31; padding: 20px 15px;
-}
-.members h3 { color: #949ba4; font-size: 12px; }
-.member { margin: 18px 0; color: #dbdee1; overflow-wrap: anywhere; }
-.status { color: #23a55a; margin-right: 8px; }
+.app { display:flex; height:100vh; }
+.servers { width:68px; background:#1e1f22; padding:12px 10px; display:flex; flex-direction:column; align-items:center; gap:12px; }
+.server { width:46px; height:46px; border-radius:50%; background:#36393f; display:grid; place-items:center; font-size:23px; }
+.server.active { background:#5865f2; border-radius:15px; }
+.channels { width:225px; background:#2b2d31; padding:20px 12px; overflow-y:auto; }
+.brand { font-size:20px; font-weight:bold; margin:0 0 25px 8px; }
+.section { color:#949ba4; font-size:12px; margin:22px 8px 9px; }
+.channel { padding:11px; border-radius:6px; cursor:pointer; color:#b5bac1; margin-bottom:4px; }
+.channel:hover,.channel.active { background:#404249; color:white; }
+.account { border-top:1px solid #41434a; margin-top:25px; padding-top:15px; overflow-wrap:anywhere; }
+.account-name { font-weight:bold; margin:8px; }
+.small-button { background:#404249; border:0; color:white; border-radius:5px; padding:8px 10px; margin:5px 3px; }
+.admin-button { background:#5865f2; width:100%; padding:10px; border:0; color:white; border-radius:6px; margin-top:10px; font-weight:bold; }
+.main { flex:1; display:flex; flex-direction:column; min-width:0; }
+.top { min-height:60px; border-bottom:1px solid #25262a; display:flex; align-items:center; padding:0 20px; font-weight:bold; gap:10px; }
+.messages { flex:1; overflow-y:auto; padding:20px; }
+.message { display:flex; gap:12px; margin-bottom:20px; }
+.avatar { width:40px; height:40px; border-radius:50%; background:#5865f2; display:grid; place-items:center; font-weight:bold; flex-shrink:0; }
+.message-name { font-weight:bold; margin-bottom:5px; }
+.message-time { color:#949ba4; font-size:11px; margin-left:8px; }
+.message-content { color:#dbdee1; overflow-wrap:anywhere; white-space:pre-wrap; }
+.composer { padding:15px 20px 22px; }
+.composer form { display:flex; background:#383a40; border-radius:9px; padding:5px; gap:8px; }
+.composer input { flex:1; min-width:0; border:0; outline:0; background:transparent; color:white; padding:12px; }
+.composer button { border:0; background:#5865f2; color:white; padding:0 20px; border-radius:7px; font-weight:bold; }
+#notice { color:#f0b232; font-size:12px; padding:7px 20px; }
+.members { width:175px; background:#2b2d31; padding:20px 15px; }
+.members h3 { color:#949ba4; font-size:12px; }
+.member { margin:18px 0; color:#dbdee1; overflow-wrap:anywhere; }
+.status { color:#23a55a; margin-right:8px; }
+
+.admin-panel { flex:1; overflow-y:auto; padding:20px; }
+.admin-panel h2 { margin-top:0; }
+.admin-panel p { color:#b5bac1; }
+.admin-toolbar { display:flex; gap:10px; flex-wrap:wrap; margin:15px 0; }
+.admin-table-wrap { overflow-x:auto; }
+.admin-table { width:100%; border-collapse:collapse; min-width:650px; }
+.admin-table th,.admin-table td { text-align:left; padding:12px 9px; border-bottom:1px solid #484a52; }
+.admin-table th { color:#b5bac1; font-size:13px; }
+.admin-table td { font-size:13px; overflow-wrap:anywhere; }
+.ban-button { background:#da373c; color:white; border:0; border-radius:5px; padding:7px 10px; }
+.unban-button { background:#248046; color:white; border:0; border-radius:5px; padding:7px 10px; }
+.delete-button { background:#da373c; color:white; border:0; border-radius:5px; padding:5px 8px; margin-top:5px; font-size:11px; }
+.back-button { background:#404249; color:white; border:0; border-radius:5px; padding:9px 13px; }
+.admin-status { color:#f0b232; margin:12px 0; white-space:pre-wrap; }
+
 @media(max-width:750px) {
-  .members { display: none; }
-  .channels { width: 175px; }
+  .members { display:none; }
+  .channels { width:175px; }
 }
 @media(max-width:480px) {
-  .servers { width: 55px; padding: 10px 5px; }
-  .server { width: 40px; height: 40px; }
-  .channels { width: 140px; padding: 12px 7px; }
-  .brand { font-size: 16px; }
-  .messages { padding: 12px; }
-  .composer { padding: 10px; }
+  .servers { width:55px; padding:10px 5px; }
+  .server { width:40px; height:40px; }
+  .channels { width:140px; padding:12px 7px; }
+  .brand { font-size:16px; }
+  .messages { padding:12px; }
+  .composer { padding:10px; }
 }
 </style>
 </head>
@@ -131,23 +94,14 @@ button { cursor: pointer; }
   <div class="auth-card">
     <h1>💬 Chat Lounge</h1>
     <p id="authDescription">Welcome! Log in to your account.</p>
-
     <form id="authForm">
-      <input id="usernameInput" placeholder="Choose a username"
-        maxlength="32" autocomplete="username" class="hidden">
-      <input id="emailInput" type="email" placeholder="Email address"
-        required autocomplete="email">
-      <input id="passwordInput" type="password" placeholder="Password"
-        required minlength="8" autocomplete="current-password">
+      <input id="usernameInput" placeholder="Choose a username" maxlength="32" autocomplete="username" class="hidden">
+      <input id="emailInput" type="email" placeholder="Email address" required autocomplete="email">
+      <input id="passwordInput" type="password" placeholder="Password" required minlength="8" autocomplete="current-password">
       <button class="primary" id="authSubmit" type="submit">Log In</button>
     </form>
-
-    <button class="switch" id="switchAuth" type="button">
-      Need an account? Sign up
-    </button>
-    <button class="switch" id="forgotPassword" type="button">
-      Forgot your password?
-    </button>
+    <button class="switch" id="switchAuth" type="button">Need an account? Sign up</button>
+    <button class="switch" id="forgotPassword" type="button">Forgot your password?</button>
     <p id="authStatus" role="status"></p>
   </div>
 </section>
@@ -167,10 +121,14 @@ button { cursor: pointer; }
     <div class="channel" data-channel="gaming"># gaming</div>
     <div class="channel" data-channel="music"># music</div>
     <div class="channel" data-channel="memes"># memes</div>
-
     <div class="section">VOICE CHANNELS</div>
     <div class="channel">🔊 General Voice</div>
     <div class="channel">🔊 Gaming Voice</div>
+
+    <div id="adminNavigation" class="hidden">
+      <div class="section">ADMINISTRATION</div>
+      <button class="admin-button" id="adminButton">⚙ Admin Dashboard</button>
+    </div>
 
     <div class="account">
       <div class="section">YOUR ACCOUNT</div>
@@ -181,14 +139,39 @@ button { cursor: pointer; }
 
   <main class="main">
     <header class="top">
-      <span>#</span><span id="channelTitle">general</span>
+      <span id="topIcon">#</span><span id="channelTitle">general</span>
     </header>
     <div id="notice">Connecting...</div>
+
     <div class="messages" id="messages"></div>
-    <div class="composer">
+
+    <section class="admin-panel hidden" id="adminPanel">
+      <button class="back-button" id="backToChat">← Back to Chat</button>
+      <h2>⚙ Admin Dashboard</h2>
+      <p>Manage Chat Lounge members and moderation.</p>
+      <div class="admin-toolbar">
+        <button class="primary" style="width:auto;margin:0" id="refreshMembers">Refresh Members</button>
+      </div>
+      <div class="admin-status" id="adminStatus">Loading members...</div>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Joined</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="memberRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="composer" id="composer">
       <form id="messageForm">
-        <input id="messageInput" placeholder="Message #general"
-          maxlength="2000" autocomplete="off">
+        <input id="messageInput" placeholder="Message #general" maxlength="2000" autocomplete="off">
         <button type="submit">Send</button>
       </form>
     </div>
@@ -212,6 +195,9 @@ let currentProfile = null;
 let currentChannel = "general";
 let signupMode = false;
 let refreshTimer = null;
+let isAdmin = false;
+let recoveryMode = false;
+let showingAdmin = false;
 
 const authScreen = document.getElementById("authScreen");
 const chatApp = document.getElementById("chatApp");
@@ -233,12 +219,12 @@ function showAuth(message = "") {
 function showChat() {
   authScreen.classList.add("hidden");
   chatApp.classList.remove("hidden");
-  document.getElementById("accountName").textContent =
-    currentProfile.username;
+  document.getElementById("accountName").textContent = currentProfile.username;
 }
 
 function setSignupMode(enabled) {
   signupMode = enabled;
+  recoveryMode = false;
   usernameInput.classList.toggle("hidden", !enabled);
   usernameInput.required = enabled;
   passwordInput.autocomplete = enabled ? "new-password" : "current-password";
@@ -258,88 +244,89 @@ document.getElementById("switchAuth").addEventListener("click", () => {
 document.getElementById("authForm").addEventListener("submit", async event => {
   event.preventDefault();
   authSubmit.disabled = true;
-  authStatus.textContent = signupMode ? "Creating your account..." : "Logging in...";
 
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
-  let result;
-
-  if (signupMode) {
-    const username = usernameInput.value.trim();
-
-    if (username.length < 3 || username.length > 32) {
-      authStatus.textContent = "Your username must be 3–32 characters.";
-      authSubmit.disabled = false;
-      return;
-    }
-
-    if (!/^[a-zA-Z0-9_]+$/.test(username)) {
-      authStatus.textContent = "Use only letters, numbers, and underscores in your username.";
-      authSubmit.disabled = false;
-      return;
-    }
-
-    result = await db.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { username },
-        emailRedirectTo: window.location.origin + window.location.pathname
+  try {
+    if (recoveryMode) {
+      const { error } = await db.auth.updateUser({ password: passwordInput.value });
+      authStatus.textContent = error ? error.message : "Password updated! You can now log in.";
+      if (!error) {
+        recoveryMode = false;
+        await db.auth.signOut();
+        passwordInput.value = "";
+        passwordInput.placeholder = "Password";
+        setSignupMode(false);
       }
-    });
-
-    if (result.error) {
-      authStatus.textContent = result.error.message;
-    } else if (result.data.session) {
-      authStatus.textContent = "Account created! Opening Chat Lounge...";
-      await handleSession(result.data.session);
-    } else {
-      authStatus.textContent =
-        "Account created! Check your email and click the confirmation link before logging in.";
+      return;
     }
-  } else {
-    result = await db.auth.signInWithPassword({ email, password });
 
-    if (result.error) {
-      authStatus.textContent = result.error.message;
+    authStatus.textContent = signupMode ? "Creating your account..." : "Logging in...";
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if (signupMode) {
+      const username = usernameInput.value.trim();
+
+      if (username.length < 3 || username.length > 32) {
+        authStatus.textContent = "Your username must be 3–32 characters.";
+        return;
+      }
+
+      if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+        authStatus.textContent = "Use only letters, numbers, and underscores.";
+        return;
+      }
+
+      const { data, error } = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { username },
+          emailRedirectTo: window.location.origin + window.location.pathname
+        }
+      });
+
+      if (error) authStatus.textContent = error.message;
+      else if (data.session) await handleSession(data.session);
+      else authStatus.textContent = "Account created! Check your email and confirm your address before logging in.";
     } else {
-      authStatus.textContent = "Login successful!";
-      await handleSession(result.data.session);
+      const { data, error } = await db.auth.signInWithPassword({ email, password });
+      if (error) authStatus.textContent = error.message;
+      else await handleSession(data.session);
     }
+  } catch (error) {
+    authStatus.textContent = error.message || "Something went wrong.";
+  } finally {
+    authSubmit.disabled = false;
   }
-
-  authSubmit.disabled = false;
 });
 
 document.getElementById("forgotPassword").addEventListener("click", async () => {
   const email = emailInput.value.trim();
-
   if (!email) {
     authStatus.textContent = "Enter your email address first.";
     return;
   }
 
-  authStatus.textContent = "Sending password reset email...";
-
   const { error } = await db.auth.resetPasswordForEmail(email, {
     redirectTo: window.location.origin + window.location.pathname
   });
 
-  authStatus.textContent = error
-    ? error.message
-    : "If an account exists for that email, a password reset link will be sent.";
+  authStatus.textContent = error ? error.message : "If an account exists, a password reset email will be sent.";
 });
 
 async function handleSession(session) {
   if (!session) {
     currentUser = null;
     currentProfile = null;
+    isAdmin = false;
     clearInterval(refreshTimer);
     showAuth();
     return;
   }
 
   currentUser = session.user;
+  isAdmin = currentUser.app_metadata?.role === "admin";
+  document.getElementById("adminNavigation").classList.toggle("hidden", !isAdmin);
 
   const { data: profile, error } = await db
     .from("profiles")
@@ -349,8 +336,7 @@ async function handleSession(session) {
 
   if (error || !profile) {
     await db.auth.signOut();
-    showAuth("Could not load your member profile: " +
-      (error ? error.message : "Profile not found."));
+    showAuth("Could not load your member profile: " + (error ? error.message : "Profile not found."));
     return;
   }
 
@@ -358,21 +344,39 @@ async function handleSession(session) {
 
   const { data: banned, error: banError } = await db.rpc("is_user_banned");
 
-  if (!banError && banned === true) {
+  if (banError) {
+    showAuth("Could not verify account status: " + banError.message);
+    await db.auth.signOut();
+    return;
+  }
+
+  if (banned === true) {
     await db.auth.signOut();
     showAuth("This account has been banned from Chat Lounge.");
     return;
   }
 
   showChat();
+  showChatView();
   await loadMessages();
 
   clearInterval(refreshTimer);
-  refreshTimer = setInterval(loadMessages, 3000);
+  refreshTimer = setInterval(() => {
+    if (!showingAdmin) loadMessages();
+  }, 3000);
+}
+
+function showChatView() {
+  showingAdmin = false;
+  messagesBox.classList.remove("hidden");
+  document.getElementById("composer").classList.remove("hidden");
+  document.getElementById("adminPanel").classList.add("hidden");
+  document.getElementById("topIcon").textContent = "#";
+  document.getElementById("channelTitle").textContent = currentChannel;
 }
 
 async function loadMessages() {
-  if (!currentUser) return;
+  if (!currentUser || showingAdmin) return;
 
   const { data, error } = await db
     .from("messages")
@@ -414,11 +418,34 @@ async function loadMessages() {
     content.textContent = message.content;
 
     details.append(name, content);
+
+    if (isAdmin) {
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "delete-button";
+      deleteButton.textContent = "Delete message";
+      deleteButton.addEventListener("click", () => deleteMessage(message.id));
+      details.appendChild(deleteButton);
+    }
+
     wrapper.append(avatar, details);
     messagesBox.appendChild(wrapper);
   });
 
   messagesBox.scrollTop = messagesBox.scrollHeight;
+}
+
+async function deleteMessage(messageId) {
+  if (!isAdmin) return;
+  if (!confirm("Are you sure you want to delete this message?")) return;
+
+  const { error } = await db.from("messages").delete().eq("id", messageId);
+
+  if (error) {
+    notice.textContent = "Could not delete message: " + error.message;
+    return;
+  }
+
+  await loadMessages();
 }
 
 document.getElementById("messageForm").addEventListener("submit", async event => {
@@ -450,6 +477,8 @@ document.getElementById("messageForm").addEventListener("submit", async event =>
 
 document.querySelectorAll("[data-channel]").forEach(button => {
   button.addEventListener("click", () => {
+    if (showingAdmin) showChatView();
+
     document.querySelectorAll("[data-channel]").forEach(item =>
       item.classList.remove("active")
     );
@@ -462,6 +491,114 @@ document.querySelectorAll("[data-channel]").forEach(button => {
   });
 });
 
+document.getElementById("adminButton").addEventListener("click", async () => {
+  if (!isAdmin) return;
+
+  showingAdmin = true;
+  messagesBox.classList.add("hidden");
+  document.getElementById("composer").classList.add("hidden");
+  document.getElementById("adminPanel").classList.remove("hidden");
+  document.getElementById("topIcon").textContent = "⚙";
+  document.getElementById("channelTitle").textContent = "Admin Dashboard";
+  notice.textContent = "Administrator tools";
+  await loadMembers();
+});
+
+document.getElementById("backToChat").addEventListener("click", async () => {
+  showChatView();
+  await loadMessages();
+});
+
+document.getElementById("refreshMembers").addEventListener("click", loadMembers);
+
+async function loadMembers() {
+  if (!isAdmin) return;
+
+  const status = document.getElementById("adminStatus");
+  const rows = document.getElementById("memberRows");
+
+  status.textContent = "Loading members...";
+  rows.replaceChildren();
+
+  const { data, error } = await db.rpc("admin_list_members");
+
+  if (error) {
+    status.textContent = "Could not load members: " + error.message;
+    return;
+  }
+
+  status.textContent = "Registered members: " + (data || []).length;
+
+  (data || []).forEach(member => {
+    const row = document.createElement("tr");
+
+    const usernameCell = document.createElement("td");
+    usernameCell.textContent = member.username || "No username";
+
+    const emailCell = document.createElement("td");
+    emailCell.textContent = member.email || "Unavailable";
+
+    const dateCell = document.createElement("td");
+    dateCell.textContent = member.created_at
+      ? new Date(member.created_at).toLocaleDateString()
+      : "Unknown";
+
+    const statusCell = document.createElement("td");
+    statusCell.textContent = member.is_banned ? "Banned" : "Active";
+
+    const actionCell = document.createElement("td");
+
+    const actionButton = document.createElement("button");
+    actionButton.className = member.is_banned ? "unban-button" : "ban-button";
+    actionButton.textContent = member.is_banned ? "Unban" : "Ban";
+
+    if (member.user_id === currentUser.id) {
+      actionButton.disabled = true;
+      actionButton.textContent = "Your account";
+    } else {
+      actionButton.addEventListener("click", () => {
+        if (member.is_banned) unbanMember(member.user_id);
+        else banMember(member.user_id, member.username);
+      });
+    }
+
+    actionCell.appendChild(actionButton);
+    row.append(usernameCell, emailCell, dateCell, statusCell, actionCell);
+    rows.appendChild(row);
+  });
+}
+
+async function banMember(userId, username) {
+  if (!isAdmin) return;
+  if (!confirm("Ban " + username + " from Chat Lounge?")) return;
+
+  const { error } = await db.from("banned_users").insert({
+    user_id: userId,
+    reason: "Banned by an administrator"
+  });
+
+  if (error) {
+    document.getElementById("adminStatus").textContent = "Could not ban member: " + error.message;
+    return;
+  }
+
+  await loadMembers();
+}
+
+async function unbanMember(userId) {
+  if (!isAdmin) return;
+  if (!confirm("Unban this member?")) return;
+
+  const { error } = await db.from("banned_users").delete().eq("user_id", userId);
+
+  if (error) {
+    document.getElementById("adminStatus").textContent = "Could not unban member: " + error.message;
+    return;
+  }
+
+  await loadMembers();
+}
+
 document.getElementById("logoutButton").addEventListener("click", async () => {
   await db.auth.signOut();
   clearInterval(refreshTimer);
@@ -470,32 +607,31 @@ document.getElementById("logoutButton").addEventListener("click", async () => {
 
 db.auth.onAuthStateChange((event, session) => {
   if (event === "PASSWORD_RECOVERY") {
-    showAuth("Enter your new password in the password field and submit.");
+    recoveryMode = true;
+    signupMode = false;
+    usernameInput.classList.add("hidden");
+    document.getElementById("switchAuth").classList.add("hidden");
+    document.getElementById("forgotPassword").classList.add("hidden");
     passwordInput.value = "";
     passwordInput.placeholder = "Enter your new password";
-    passwordInput.minLength = 8;
+    passwordInput.autocomplete = "new-password";
+    document.getElementById("authDescription").textContent = "Choose a new password.";
     authSubmit.textContent = "Update Password";
-    document.getElementById("authForm").onsubmit = async e => {
-      e.preventDefault();
-      const { error } = await db.auth.updateUser({
-        password: passwordInput.value
-      });
-      authStatus.textContent = error ? error.message : "Password updated. Please log in again.";
-      if (!error) await db.auth.signOut();
-    };
+    showAuth("Enter a new password with at least 8 characters.");
     return;
   }
 
   if (event === "SIGNED_OUT") {
     currentUser = null;
     currentProfile = null;
+    isAdmin = false;
     clearInterval(refreshTimer);
     showAuth();
     return;
   }
 
   if (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") {
-    setTimeout(() => handleSession(session), 0);
+    if (session) setTimeout(() => handleSession(session), 0);
   }
 });
 
