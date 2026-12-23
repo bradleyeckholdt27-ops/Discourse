@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,11 +10,41 @@
 <style>
 * { box-sizing: border-box; }
 body {
-  margin: 0;
-  background: #313338;
-  color: #f2f3f5;
+  margin: 0; background: #313338; color: #f2f3f5;
   font-family: Arial, sans-serif;
 }
+button, input { font: inherit; }
+button { cursor: pointer; }
+.hidden { display: none !important; }
+
+.auth-screen {
+  min-height: 100vh; display: flex; justify-content: center;
+  align-items: center; padding: 20px;
+  background: #1e1f22;
+}
+.auth-card {
+  width: 100%; max-width: 410px; background: #2b2d31;
+  padding: 32px; border-radius: 12px;
+}
+.auth-card h1 { text-align: center; margin-top: 0; }
+.auth-card p { text-align: center; color: #b5bac1; }
+.auth-card input {
+  width: 100%; padding: 13px; margin: 8px 0;
+  background: #1e1f22; color: white; border: 1px solid #444;
+  border-radius: 6px; outline: none;
+}
+.primary {
+  width: 100%; padding: 13px; margin-top: 12px;
+  background: #5865f2; color: white; border: none;
+  border-radius: 6px; font-weight: bold;
+}
+.primary:hover { background: #4752c4; }
+.switch {
+  background: none; border: none; color: #8ea1ff;
+  margin-top: 18px; width: 100%;
+}
+#authStatus { color: #f0b232; font-size: 13px; line-height: 1.5; }
+
 .app { display: flex; height: 100vh; }
 .servers {
   width: 68px; background: #1e1f22; padding: 12px 10px;
@@ -22,11 +53,11 @@ body {
 .server {
   width: 46px; height: 46px; border-radius: 50%;
   background: #36393f; display: grid; place-items: center;
-  font-size: 23px; cursor: pointer;
+  font-size: 23px;
 }
 .server.active { background: #5865f2; border-radius: 15px; }
 .channels {
-  width: 230px; background: #2b2d31; padding: 20px 12px;
+  width: 225px; background: #2b2d31; padding: 20px 12px;
 }
 .brand { font-size: 20px; font-weight: bold; margin: 0 0 25px 8px; }
 .section { color: #949ba4; font-size: 12px; margin: 22px 8px 9px; }
@@ -35,15 +66,22 @@ body {
   color: #b5bac1; margin-bottom: 4px;
 }
 .channel:hover, .channel.active { background: #404249; color: white; }
+.account {
+  border-top: 1px solid #41434a; margin-top: 25px;
+  padding-top: 15px; overflow-wrap: anywhere;
+}
+.account-name { font-weight: bold; margin: 8px; }
+.small-button {
+  background: #404249; border: none; color: white;
+  border-radius: 5px; padding: 8px 10px; margin: 5px 3px;
+}
 .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .top {
   height: 60px; border-bottom: 1px solid #25262a;
   display: flex; align-items: center; padding: 0 20px;
   font-weight: bold; gap: 10px;
 }
-.messages {
-  flex: 1; overflow-y: auto; padding: 20px;
-}
+.messages { flex: 1; overflow-y: auto; padding: 20px; }
 .message { display: flex; gap: 12px; margin-bottom: 20px; }
 .avatar {
   width: 40px; height: 40px; border-radius: 50%;
@@ -52,7 +90,7 @@ body {
 }
 .message-name { font-weight: bold; margin-bottom: 5px; }
 .message-time { color: #949ba4; font-size: 11px; margin-left: 8px; }
-.message-content { color: #dbdee1; overflow-wrap: anywhere; }
+.message-content { color: #dbdee1; overflow-wrap: anywhere; white-space: pre-wrap; }
 .composer { padding: 15px 20px 22px; }
 .composer form {
   display: flex; background: #383a40; border-radius: 9px;
@@ -61,21 +99,18 @@ body {
 .composer input {
   flex: 1; min-width: 0; border: none; outline: none;
   background: transparent; color: white; padding: 12px;
-  font-size: 15px;
 }
 .composer button {
   border: none; background: #5865f2; color: white;
-  padding: 0 20px; border-radius: 7px; cursor: pointer;
-  font-weight: bold;
+  padding: 0 20px; border-radius: 7px; font-weight: bold;
 }
-.composer button:hover { background: #4752c4; }
+#notice { color: #f0b232; font-size: 12px; padding: 7px 20px; }
 .members {
-  width: 190px; background: #2b2d31; padding: 20px 15px;
+  width: 175px; background: #2b2d31; padding: 20px 15px;
 }
 .members h3 { color: #949ba4; font-size: 12px; }
-.member { margin: 18px 0; color: #dbdee1; }
+.member { margin: 18px 0; color: #dbdee1; overflow-wrap: anywhere; }
 .status { color: #23a55a; margin-right: 8px; }
-#notice { color: #f0b232; font-size: 12px; padding: 5px 10px; }
 @media(max-width:750px) {
   .members { display: none; }
   .channels { width: 175px; }
@@ -83,20 +118,46 @@ body {
 @media(max-width:480px) {
   .servers { width: 55px; padding: 10px 5px; }
   .server { width: 40px; height: 40px; }
-  .channels { width: 135px; padding: 12px 7px; }
+  .channels { width: 140px; padding: 12px 7px; }
   .brand { font-size: 16px; }
   .messages { padding: 12px; }
+  .composer { padding: 10px; }
 }
 </style>
 </head>
 <body>
-<div class="app">
+
+<section class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <h1>💬 Chat Lounge</h1>
+    <p id="authDescription">Welcome! Log in to your account.</p>
+
+    <form id="authForm">
+      <input id="usernameInput" placeholder="Choose a username"
+        maxlength="32" autocomplete="username" class="hidden">
+      <input id="emailInput" type="email" placeholder="Email address"
+        required autocomplete="email">
+      <input id="passwordInput" type="password" placeholder="Password"
+        required minlength="8" autocomplete="current-password">
+      <button class="primary" id="authSubmit" type="submit">Log In</button>
+    </form>
+
+    <button class="switch" id="switchAuth" type="button">
+      Need an account? Sign up
+    </button>
+    <button class="switch" id="forgotPassword" type="button">
+      Forgot your password?
+    </button>
+    <p id="authStatus" role="status"></p>
+  </div>
+</section>
+
+<div class="app hidden" id="chatApp">
   <aside class="servers">
     <div class="server active">💬</div>
     <div class="server">🎮</div>
     <div class="server">🎵</div>
     <div class="server">😂</div>
-    <div class="server">➕</div>
   </aside>
 
   <aside class="channels">
@@ -106,31 +167,37 @@ body {
     <div class="channel" data-channel="gaming"># gaming</div>
     <div class="channel" data-channel="music"># music</div>
     <div class="channel" data-channel="memes"># memes</div>
+
     <div class="section">VOICE CHANNELS</div>
     <div class="channel">🔊 General Voice</div>
     <div class="channel">🔊 Gaming Voice</div>
-    <div class="section">YOUR ACCOUNT</div>
-    <div class="channel" id="changeName">✏️ Change username</div>
+
+    <div class="account">
+      <div class="section">YOUR ACCOUNT</div>
+      <div class="account-name" id="accountName"></div>
+      <button class="small-button" id="logoutButton">Log Out</button>
+    </div>
   </aside>
 
   <main class="main">
     <header class="top">
       <span>#</span><span id="channelTitle">general</span>
     </header>
-    <div id="notice">Connecting to Chat Lounge...</div>
+    <div id="notice">Connecting...</div>
     <div class="messages" id="messages"></div>
     <div class="composer">
       <form id="messageForm">
-        <input id="messageInput" placeholder="Message #general" maxlength="2000" autocomplete="off">
+        <input id="messageInput" placeholder="Message #general"
+          maxlength="2000" autocomplete="off">
         <button type="submit">Send</button>
       </form>
     </div>
   </main>
 
   <aside class="members">
-    <h3>ONLINE MEMBERS</h3>
-    <div class="member"><span class="status">●</span>You</div>
-    <div class="member"><span class="status">●</span>Chat Lounge</div>
+    <h3>CHAT LOUNGE</h3>
+    <div class="member"><span class="status">●</span>Members</div>
+    <div class="member">Welcome to Chat Lounge!</div>
   </aside>
 </div>
 
@@ -140,28 +207,189 @@ const SUPABASE_KEY = "sb_publishable_7srA5TxQxIxtbYgeJ982CA_zED0d2nB";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let username = localStorage.getItem("chatUsername");
-
-if (!username) {
-  username = prompt("Choose your Chat Lounge username:") || "Guest";
-  username = username.trim().slice(0, 32) || "Guest";
-  localStorage.setItem("chatUsername", username);
-}
-
+let currentUser = null;
+let currentProfile = null;
 let currentChannel = "general";
-let lastMessageIds = new Set();
+let signupMode = false;
+let refreshTimer = null;
 
+const authScreen = document.getElementById("authScreen");
+const chatApp = document.getElementById("chatApp");
+const authStatus = document.getElementById("authStatus");
+const usernameInput = document.getElementById("usernameInput");
+const emailInput = document.getElementById("emailInput");
+const passwordInput = document.getElementById("passwordInput");
+const authSubmit = document.getElementById("authSubmit");
 const messagesBox = document.getElementById("messages");
 const notice = document.getElementById("notice");
-const input = document.getElementById("messageInput");
+const messageInput = document.getElementById("messageInput");
 
-function showMessages(messages) {
+function showAuth(message = "") {
+  chatApp.classList.add("hidden");
+  authScreen.classList.remove("hidden");
+  authStatus.textContent = message;
+}
+
+function showChat() {
+  authScreen.classList.add("hidden");
+  chatApp.classList.remove("hidden");
+  document.getElementById("accountName").textContent =
+    currentProfile.username;
+}
+
+function setSignupMode(enabled) {
+  signupMode = enabled;
+  usernameInput.classList.toggle("hidden", !enabled);
+  usernameInput.required = enabled;
+  passwordInput.autocomplete = enabled ? "new-password" : "current-password";
+  authSubmit.textContent = enabled ? "Create Account" : "Log In";
+  document.getElementById("authDescription").textContent =
+    enabled ? "Create your Chat Lounge account." : "Welcome! Log in to your account.";
+  document.getElementById("switchAuth").textContent =
+    enabled ? "Already have an account? Log in" : "Need an account? Sign up";
+  document.getElementById("forgotPassword").classList.toggle("hidden", enabled);
+  authStatus.textContent = "";
+}
+
+document.getElementById("switchAuth").addEventListener("click", () => {
+  setSignupMode(!signupMode);
+});
+
+document.getElementById("authForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  authSubmit.disabled = true;
+  authStatus.textContent = signupMode ? "Creating your account..." : "Logging in...";
+
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  let result;
+
+  if (signupMode) {
+    const username = usernameInput.value.trim();
+
+    if (username.length < 3 || username.length > 32) {
+      authStatus.textContent = "Your username must be 3–32 characters.";
+      authSubmit.disabled = false;
+      return;
+    }
+
+    if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+      authStatus.textContent = "Use only letters, numbers, and underscores in your username.";
+      authSubmit.disabled = false;
+      return;
+    }
+
+    result = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { username },
+        emailRedirectTo: window.location.origin + window.location.pathname
+      }
+    });
+
+    if (result.error) {
+      authStatus.textContent = result.error.message;
+    } else if (result.data.session) {
+      authStatus.textContent = "Account created! Opening Chat Lounge...";
+      await handleSession(result.data.session);
+    } else {
+      authStatus.textContent =
+        "Account created! Check your email and click the confirmation link before logging in.";
+    }
+  } else {
+    result = await db.auth.signInWithPassword({ email, password });
+
+    if (result.error) {
+      authStatus.textContent = result.error.message;
+    } else {
+      authStatus.textContent = "Login successful!";
+      await handleSession(result.data.session);
+    }
+  }
+
+  authSubmit.disabled = false;
+});
+
+document.getElementById("forgotPassword").addEventListener("click", async () => {
+  const email = emailInput.value.trim();
+
+  if (!email) {
+    authStatus.textContent = "Enter your email address first.";
+    return;
+  }
+
+  authStatus.textContent = "Sending password reset email...";
+
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  authStatus.textContent = error
+    ? error.message
+    : "If an account exists for that email, a password reset link will be sent.";
+});
+
+async function handleSession(session) {
+  if (!session) {
+    currentUser = null;
+    currentProfile = null;
+    clearInterval(refreshTimer);
+    showAuth();
+    return;
+  }
+
+  currentUser = session.user;
+
+  const { data: profile, error } = await db
+    .from("profiles")
+    .select("id, username")
+    .eq("id", currentUser.id)
+    .single();
+
+  if (error || !profile) {
+    await db.auth.signOut();
+    showAuth("Could not load your member profile: " +
+      (error ? error.message : "Profile not found."));
+    return;
+  }
+
+  currentProfile = profile;
+
+  const { data: banned, error: banError } = await db.rpc("is_user_banned");
+
+  if (!banError && banned === true) {
+    await db.auth.signOut();
+    showAuth("This account has been banned from Chat Lounge.");
+    return;
+  }
+
+  showChat();
+  await loadMessages();
+
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(loadMessages, 3000);
+}
+
+async function loadMessages() {
+  if (!currentUser) return;
+
+  const { data, error } = await db
+    .from("messages")
+    .select("id, username, channel, content, created_at")
+    .eq("channel", currentChannel)
+    .order("created_at", { ascending: true })
+    .limit(100);
+
+  if (error) {
+    notice.textContent = "Database error: " + error.message;
+    return;
+  }
+
+  notice.textContent = "Connected • Messages refresh automatically";
   messagesBox.replaceChildren();
-  lastMessageIds = new Set();
 
-  messages.forEach(message => {
-    lastMessageIds.add(message.id);
-
+  (data || []).forEach(message => {
     const wrapper = document.createElement("div");
     wrapper.className = "message";
 
@@ -172,13 +400,12 @@ function showMessages(messages) {
     const details = document.createElement("div");
     const name = document.createElement("div");
     name.className = "message-name";
-    name.textContent = message.username || "Guest";
+    name.textContent = message.username || "Member";
 
     const time = document.createElement("span");
     time.className = "message-time";
     time.textContent = new Date(message.created_at).toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit"
+      hour: "2-digit", minute: "2-digit"
     });
     name.appendChild(time);
 
@@ -194,76 +421,89 @@ function showMessages(messages) {
   messagesBox.scrollTop = messagesBox.scrollHeight;
 }
 
-async function loadMessages() {
-  const { data, error } = await db
-    .from("messages")
-    .select("id, username, channel, content, created_at")
-    .eq("channel", currentChannel)
-    .order("created_at", { ascending: true })
-    .limit(100);
-
-  if (error) {
-    notice.textContent = "Database error: " + error.message;
-    return;
-  }
-
-  notice.textContent = "Connected • Messages refresh automatically";
-  showMessages(data || []);
-}
-
 document.getElementById("messageForm").addEventListener("submit", async event => {
   event.preventDefault();
 
-  const content = input.value.trim();
-  if (!content) return;
+  const content = messageInput.value.trim();
+  if (!content || !currentUser || !currentProfile) return;
 
-  input.disabled = true;
+  messageInput.disabled = true;
 
   const { error } = await db.from("messages").insert({
-    username: username,
+    user_id: currentUser.id,
+    username: currentProfile.username,
     channel: currentChannel,
-    content: content
+    content
   });
 
-  input.disabled = false;
+  messageInput.disabled = false;
 
   if (error) {
     notice.textContent = "Could not send: " + error.message;
-    input.focus();
     return;
   }
 
-  input.value = "";
+  messageInput.value = "";
   await loadMessages();
-  input.focus();
+  messageInput.focus();
 });
 
 document.querySelectorAll("[data-channel]").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll("[data-channel]").forEach(item => {
-      item.classList.remove("active");
-    });
+    document.querySelectorAll("[data-channel]").forEach(item =>
+      item.classList.remove("active")
+    );
 
     button.classList.add("active");
     currentChannel = button.dataset.channel;
     document.getElementById("channelTitle").textContent = currentChannel;
-    input.placeholder = "Message #" + currentChannel;
+    messageInput.placeholder = "Message #" + currentChannel;
     loadMessages();
   });
 });
 
-document.getElementById("changeName").addEventListener("click", () => {
-  const newName = prompt("Choose a new username:", username);
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  await db.auth.signOut();
+  clearInterval(refreshTimer);
+  showAuth("You have logged out.");
+});
 
-  if (newName && newName.trim()) {
-    username = newName.trim().slice(0, 32);
-    localStorage.setItem("chatUsername", username);
-    alert("Your username is now " + username);
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    showAuth("Enter your new password in the password field and submit.");
+    passwordInput.value = "";
+    passwordInput.placeholder = "Enter your new password";
+    passwordInput.minLength = 8;
+    authSubmit.textContent = "Update Password";
+    document.getElementById("authForm").onsubmit = async e => {
+      e.preventDefault();
+      const { error } = await db.auth.updateUser({
+        password: passwordInput.value
+      });
+      authStatus.textContent = error ? error.message : "Password updated. Please log in again.";
+      if (!error) await db.auth.signOut();
+    };
+    return;
+  }
+
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
+    currentProfile = null;
+    clearInterval(refreshTimer);
+    showAuth();
+    return;
+  }
+
+  if (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") {
+    setTimeout(() => handleSession(session), 0);
   }
 });
 
-loadMessages();
-setInterval(loadMessages, 3000);
+(async function start() {
+  const { data } = await db.auth.getSession();
+  if (data.session) await handleSession(data.session);
+  else showAuth();
+})();
 </script>
 </body>
 </html>
