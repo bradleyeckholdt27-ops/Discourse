@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,173 +8,195 @@
 <title>Chat Lounge</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-* { box-sizing:border-box; }
-body { margin:0; background:#313338; color:#f2f3f5; font-family:Arial,sans-serif; }
-button,input,select { font:inherit; }
-button { cursor:pointer; }
-.hidden { display:none !important; }
-.auth-screen { min-height:100vh; display:flex; justify-content:center; align-items:center; padding:20px; background:#1e1f22; }
-.auth-card { width:100%; max-width:410px; background:#2b2d31; padding:32px; border-radius:12px; }
-.auth-card h1,.auth-card p { text-align:center; }
-.auth-card p { color:#b5bac1; }
-.auth-card input { width:100%; padding:13px; margin:8px 0; background:#1e1f22; color:white; border:1px solid #444; border-radius:6px; }
-.primary { width:100%; padding:13px; margin-top:12px; background:#5865f2; color:white; border:0; border-radius:6px; font-weight:bold; }
-.switch { background:none; border:0; color:#8ea1ff; margin-top:18px; width:100%; }
-#authStatus { color:#f0b232; font-size:13px; line-height:1.5; }
-.app { display:flex; height:100vh; }
-.servers { width:68px; background:#1e1f22; padding:12px 10px; display:flex; flex-direction:column; align-items:center; gap:12px; }
-.server { width:46px; height:46px; border-radius:50%; background:#36393f; display:grid; place-items:center; font-size:23px; }
-.server.active { background:#5865f2; border-radius:15px; }
-.channels { width:225px; background:#2b2d31; padding:20px 12px; overflow-y:auto; }
-.brand { font-size:20px; font-weight:bold; margin:0 0 25px 8px; }
-.section { color:#949ba4; font-size:12px; margin:22px 8px 9px; }
-.channel { padding:11px; border-radius:6px; cursor:pointer; color:#b5bac1; margin-bottom:4px; }
-.channel:hover,.channel.active { background:#404249; color:white; }
-.account { border-top:1px solid #41434a; margin-top:25px; padding-top:15px; overflow-wrap:anywhere; }
-.account-name { font-weight:bold; margin:8px; }
-.small-button { background:#404249; border:0; color:white; border-radius:5px; padding:8px 10px; margin:5px 3px; }
-.admin-button { background:#5865f2; width:100%; padding:10px; border:0; color:white; border-radius:6px; margin-top:10px; font-weight:bold; }
-.main { flex:1; display:flex; flex-direction:column; min-width:0; }
-.top { min-height:60px; border-bottom:1px solid #25262a; display:flex; align-items:center; padding:0 20px; font-weight:bold; gap:10px; }
-.messages { flex:1; overflow-y:auto; padding:20px; }
-.message { display:flex; gap:12px; margin-bottom:20px; }
-.avatar { width:40px; height:40px; border-radius:50%; background:#5865f2; display:grid; place-items:center; font-weight:bold; flex-shrink:0; }
-.message-name { font-weight:bold; margin-bottom:5px; }
-.message-time { color:#949ba4; font-size:11px; margin-left:8px; }
-.message-content { color:#dbdee1; overflow-wrap:anywhere; white-space:pre-wrap; }
-.composer { padding:15px 20px 22px; }
-.composer form { display:flex; background:#383a40; border-radius:9px; padding:5px; gap:8px; }
-.composer input { flex:1; min-width:0; border:0; outline:0; background:transparent; color:white; padding:12px; }
-.composer button { border:0; background:#5865f2; color:white; padding:0 20px; border-radius:7px; font-weight:bold; }
-#notice { color:#f0b232; font-size:12px; padding:7px 20px; }
-.members { width:175px; background:#2b2d31; padding:20px 15px; }
-.members h3 { color:#949ba4; font-size:12px; }
-.member { margin:18px 0; color:#dbdee1; overflow-wrap:anywhere; }
-.status { color:#23a55a; margin-right:8px; }
-.admin-panel { flex:1; overflow-y:auto; padding:20px; }
-.admin-panel h2 { margin-top:0; }
-.admin-panel p { color:#b5bac1; }
-.admin-toolbar { display:flex; gap:10px; flex-wrap:wrap; margin:15px 0; }
-.admin-table-wrap { overflow-x:auto; }
-.admin-table { width:100%; border-collapse:collapse; min-width:750px; }
-.admin-table th,.admin-table td { text-align:left; padding:12px 9px; border-bottom:1px solid #484a52; }
-.admin-table th { color:#b5bac1; font-size:13px; }
-.admin-table td { font-size:13px; overflow-wrap:anywhere; }
-.ban-button { background:#da373c; color:white; border:0; border-radius:5px; padding:7px 10px; }
-.unban-button { background:#248046; color:white; border:0; border-radius:5px; padding:7px 10px; }
-.delete-button { background:#da373c; color:white; border:0; border-radius:5px; padding:5px 8px; margin-top:5px; font-size:11px; }
-.back-button { background:#404249; color:white; border:0; border-radius:5px; padding:9px 13px; }
-.admin-status { color:#f0b232; margin:12px 0; white-space:pre-wrap; }
-.ban-controls { display:flex; flex-direction:column; gap:6px; min-width:160px; }
-.ban-controls input { background:#383a40; color:white; border:1px solid #555; border-radius:5px; padding:9px; width:100%; min-width:160px; }
-.ban-controls button { width:100%; }
-@media(max-width:750px) {
-  .members { display:none; }
-  .channels { width:175px; }
-}
-@media(max-width:480px) {
-  .servers { width:55px; padding:10px 5px; }
-  .server { width:40px; height:40px; }
-  .channels { width:140px; padding:12px 7px; }
-  .brand { font-size:16px; }
-  .messages { padding:12px; }
-  .composer { padding:10px; }
+*{box-sizing:border-box}
+body{margin:0;background:#313338;color:#f2f3f5;font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.auth-screen{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;background:#1e1f22}
+.auth-card{width:100%;max-width:410px;background:#2b2d31;padding:32px;border-radius:12px}
+.auth-card h1,.auth-card p{text-align:center}
+.auth-card p{color:#b5bac1}
+.auth-card input{width:100%;padding:13px;margin:8px 0;background:#1e1f22;color:white;border:1px solid #444;border-radius:6px}
+.primary{width:100%;padding:13px;margin-top:12px;background:#5865f2;color:white;border:0;border-radius:6px;font-weight:bold}
+.switch{background:none;border:0;color:#8ea1ff;margin-top:18px;width:100%}
+#authStatus{color:#f0b232;font-size:13px;line-height:1.5}
+.app{display:flex;height:100vh}
+.servers{width:68px;background:#1e1f22;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.server{width:46px;height:46px;border-radius:50%;background:#36393f;display:grid;place-items:center;font-size:23px}
+.server.active{background:#5865f2;border-radius:15px}
+.channels{width:225px;background:#2b2d31;padding:20px 12px;overflow-y:auto}
+.brand{font-size:20px;font-weight:bold;margin:0 0 25px 8px}
+.section{color:#949ba4;font-size:12px;margin:22px 8px 9px}
+.channel{padding:11px;border-radius:6px;cursor:pointer;color:#b5bac1;margin-bottom:4px}
+.channel:hover,.channel.active{background:#404249;color:white}
+.account{border-top:1px solid #41434a;margin-top:25px;padding-top:15px;overflow-wrap:anywhere}
+.account-name{font-weight:bold;margin:8px}
+.small-button{background:#404249;border:0;color:white;border-radius:5px;padding:8px 10px;margin:5px 3px}
+.admin-button,.mod-button{width:100%;padding:10px;border:0;color:white;border-radius:6px;margin-top:10px;font-weight:bold}
+.admin-button{background:#5865f2}
+.mod-button{background:#248046}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{min-height:60px;border-bottom:1px solid #25262a;display:flex;align-items:center;padding:0 20px;font-weight:bold;gap:10px}
+.messages{flex:1;overflow-y:auto;padding:20px}
+.message{display:flex;gap:12px;margin-bottom:20px}
+.avatar{width:40px;height:40px;border-radius:50%;background:#5865f2;display:grid;place-items:center;font-weight:bold;flex-shrink:0}
+.message-name{font-weight:bold;margin-bottom:5px}
+.message-time{color:#949ba4;font-size:11px;margin-left:8px}
+.message-content{color:#dbdee1;overflow-wrap:anywhere;white-space:pre-wrap}
+.composer{padding:15px 20px 22px}
+.composer form{display:flex;background:#383a40;border-radius:9px;padding:5px;gap:8px}
+.composer input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:white;padding:12px}
+.composer button{border:0;background:#5865f2;color:white;padding:0 20px;border-radius:7px;font-weight:bold}
+#notice{color:#f0b232;font-size:12px;padding:7px 20px}
+.members{width:175px;background:#2b2d31;padding:20px 15px}
+.members h3{color:#949ba4;font-size:12px}
+.member{margin:18px 0;color:#dbdee1;overflow-wrap:anywhere}
+.status{color:#23a55a;margin-right:8px}
+.admin-panel{flex:1;overflow-y:auto;padding:20px}
+.admin-panel h2{margin-top:0}
+.admin-panel p{color:#b5bac1}
+.admin-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.admin-table-wrap{overflow-x:auto}
+.admin-table{width:100%;border-collapse:collapse;min-width:750px}
+.admin-table th,.admin-table td{text-align:left;padding:12px 9px;border-bottom:1px solid #484a52}
+.admin-table th{color:#b5bac1;font-size:13px}
+.admin-table td{font-size:13px;overflow-wrap:anywhere}
+.ban-button,.delete-button{background:#da373c;color:white;border:0;border-radius:5px;padding:7px 10px}
+.unban-button{background:#248046;color:white;border:0;border-radius:5px;padding:7px 10px}
+.delete-button{margin-top:5px;font-size:11px}
+.back-button{background:#404249;color:white;border:0;border-radius:5px;padding:9px 13px}
+.admin-status{color:#f0b232;margin:12px 0;white-space:pre-wrap}
+.ban-controls{display:flex;flex-direction:column;gap:6px;min-width:160px}
+.ban-controls input,.timeout-controls input{background:#383a40;color:white;border:1px solid #555;border-radius:5px;padding:9px;width:100%;min-width:130px}
+.ban-controls button,.timeout-controls button{width:100%}
+.timeout-controls{display:flex;flex-direction:column;gap:6px;min-width:140px}
+.role-button{background:#5865f2;color:white;border:0;border-radius:5px;padding:7px 10px}
+.muted{color:#949ba4}
+@media(max-width:750px){.members{display:none}.channels{width:175px}}
+@media(max-width:480px){
+ .servers{width:55px;padding:10px 5px}
+ .server{width:40px;height:40px}
+ .channels{width:140px;padding:12px 7px}
+ .brand{font-size:16px}
+ .messages{padding:12px}
+ .composer{padding:10px}
 }
 </style>
 </head>
 <body>
 
 <section class="auth-screen" id="authScreen">
-  <div class="auth-card">
-    <h1>💬 Chat Lounge</h1>
-    <p id="authDescription">Welcome! Log in to your account.</p>
-    <form id="authForm">
-      <input id="usernameInput" placeholder="Choose a username" maxlength="32" autocomplete="username" class="hidden">
-      <input id="emailInput" type="email" placeholder="Email address" required autocomplete="email">
-      <input id="passwordInput" type="password" placeholder="Password" required minlength="8" autocomplete="current-password">
-      <button class="primary" id="authSubmit" type="submit">Log In</button>
-    </form>
-    <button class="switch" id="switchAuth" type="button">Need an account? Sign up</button>
-    <button class="switch" id="forgotPassword" type="button">Forgot your password?</button>
-    <p id="authStatus" role="status"></p>
-  </div>
+ <div class="auth-card">
+  <h1>💬 Chat Lounge</h1>
+  <p id="authDescription">Welcome! Log in to your account.</p>
+  <form id="authForm">
+   <input id="usernameInput" placeholder="Choose a username" maxlength="32" autocomplete="username" class="hidden">
+   <input id="emailInput" type="email" placeholder="Email address" required autocomplete="email">
+   <input id="passwordInput" type="password" placeholder="Password" required minlength="8" autocomplete="current-password">
+   <button class="primary" id="authSubmit" type="submit">Log In</button>
+  </form>
+  <button class="switch" id="switchAuth" type="button">Need an account? Sign up</button>
+  <button class="switch" id="forgotPassword" type="button">Forgot your password?</button>
+  <p id="authStatus" role="status"></p>
+ </div>
 </section>
 
 <div class="app hidden" id="chatApp">
-  <aside class="servers">
-    <div class="server active">💬</div>
-    <div class="server">🎮</div>
-    <div class="server">🎵</div>
-    <div class="server">😂</div>
-  </aside>
+ <aside class="servers">
+  <div class="server active">💬</div>
+  <div class="server">🎮</div>
+  <div class="server">🎵</div>
+  <div class="server">😂</div>
+ </aside>
 
-  <aside class="channels">
-    <div class="brand">Chat Lounge</div>
-    <div class="section">TEXT CHANNELS</div>
-    <div class="channel active" data-channel="general"># general</div>
-    <div class="channel" data-channel="gaming"># gaming</div>
-    <div class="channel" data-channel="music"># music</div>
-    <div class="channel" data-channel="memes"># memes</div>
-    <div class="section">VOICE CHANNELS</div>
-    <div class="channel">🔊 General Voice</div>
-    <div class="channel">🔊 Gaming Voice</div>
+ <aside class="channels">
+  <div class="brand">Chat Lounge</div>
+  <div class="section">TEXT CHANNELS</div>
+  <div class="channel active" data-channel="general"># general</div>
+  <div class="channel" data-channel="gaming"># gaming</div>
+  <div class="channel" data-channel="music"># music</div>
+  <div class="channel" data-channel="memes"># memes</div>
+  <div class="section">VOICE CHANNELS</div>
+  <div class="channel">🔊 General Voice</div>
+  <div class="channel">🔊 Gaming Voice</div>
 
-    <div id="adminNavigation" class="hidden">
-      <div class="section">ADMINISTRATION</div>
-      <button class="admin-button" id="adminButton">⚙ Admin Dashboard</button>
-    </div>
+  <div id="adminNavigation" class="hidden">
+   <div class="section">ADMINISTRATION</div>
+   <button class="admin-button" id="adminButton">⚙ Admin Dashboard</button>
+  </div>
 
-    <div class="account">
-      <div class="section">YOUR ACCOUNT</div>
-      <div class="account-name" id="accountName"></div>
-      <button class="small-button" id="logoutButton">Log Out</button>
-    </div>
-  </aside>
+  <div id="modNavigation" class="hidden">
+   <div class="section">MODERATION</div>
+   <button class="mod-button" id="modButton">🛡 Moderator Panel</button>
+  </div>
 
-  <main class="main">
-    <header class="top">
-      <span id="topIcon">#</span><span id="channelTitle">general</span>
-    </header>
-    <div id="notice">Connecting...</div>
-    <div class="messages" id="messages"></div>
+  <div class="account">
+   <div class="section">YOUR ACCOUNT</div>
+   <div class="account-name" id="accountName"></div>
+   <button class="small-button" id="logoutButton">Log Out</button>
+  </div>
+ </aside>
 
-    <section class="admin-panel hidden" id="adminPanel">
-      <button class="back-button" id="backToChat">← Back to Chat</button>
-      <h2>⚙ Admin Dashboard</h2>
-      <p>Manage Chat Lounge members and moderation.</p>
-      <div class="admin-toolbar">
-        <button class="primary" style="width:auto;margin:0" id="refreshMembers">Refresh Members</button>
-      </div>
-      <div class="admin-status" id="adminStatus">Loading members...</div>
-      <div class="admin-table-wrap">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th>Username</th>
-              <th>Email</th>
-              <th>Joined</th>
-              <th>Status</th>
-              <th>Ban controls</th>
-            </tr>
-          </thead>
-          <tbody id="memberRows"></tbody>
-        </table>
-      </div>
-    </section>
+ <main class="main">
+  <header class="top">
+   <span id="topIcon">#</span><span id="channelTitle">general</span>
+  </header>
+  <div id="notice">Connecting...</div>
+  <div class="messages" id="messages"></div>
 
-    <div class="composer" id="composer">
-      <form id="messageForm">
-        <input id="messageInput" placeholder="Message #general" maxlength="2000" autocomplete="off">
-        <button type="submit">Send</button>
-      </form>
-    </div>
-  </main>
+  <section class="admin-panel hidden" id="adminPanel">
+   <button class="back-button" id="backToChat">← Back to Chat</button>
+   <h2>⚙ Admin Dashboard</h2>
+   <p>Manage members, moderators, bans, and moderation.</p>
+   <div class="admin-toolbar">
+    <button class="primary" style="width:auto;margin:0" id="refreshMembers">Refresh Members</button>
+   </div>
+   <div class="admin-status" id="adminStatus">Loading members...</div>
+   <div class="admin-table-wrap">
+    <table class="admin-table">
+     <thead>
+      <tr>
+       <th>Username</th><th>Email</th><th>Joined</th>
+       <th>Status</th><th>Role</th><th>Role controls</th><th>Ban controls</th>
+      </tr>
+     </thead>
+     <tbody id="memberRows"></tbody>
+    </table>
+   </div>
+  </section>
 
-  <aside class="members">
-    <h3>CHAT LOUNGE</h3>
-    <div class="member"><span class="status">●</span>Members</div>
-    <div class="member">Welcome to Chat Lounge!</div>
-  </aside>
+  <section class="admin-panel hidden" id="modPanel">
+   <button class="back-button" id="modBackToChat">← Back to Chat</button>
+   <h2>🛡 Moderator Panel</h2>
+   <p>Time out regular members. You cannot time out administrators or moderators.</p>
+   <div class="admin-toolbar">
+    <button class="primary" style="width:auto;margin:0" id="refreshModMembers">Refresh Members</button>
+   </div>
+   <div class="admin-status" id="modStatus">Loading members...</div>
+   <div class="admin-table-wrap">
+    <table class="admin-table">
+     <thead>
+      <tr><th>Username</th><th>Role</th><th>Timeout status</th><th>Timeout duration</th></tr>
+     </thead>
+     <tbody id="modMemberRows"></tbody>
+    </table>
+   </div>
+  </section>
+
+  <div class="composer" id="composer">
+   <form id="messageForm">
+    <input id="messageInput" placeholder="Message #general" maxlength="2000" autocomplete="off">
+    <button type="submit">Send</button>
+   </form>
+  </div>
+ </main>
+
+ <aside class="members">
+  <h3>CHAT LOUNGE</h3>
+  <div class="member"><span class="status">●</span>Members</div>
+  <div class="member">Welcome to Chat Lounge!</div>
+ </aside>
 </div>
 
 <script>
@@ -187,8 +210,11 @@ let currentChannel = "general";
 let signupMode = false;
 let refreshTimer = null;
 let isAdmin = false;
+let isModerator = false;
+let isTimedOut = false;
 let recoveryMode = false;
 let showingAdmin = false;
+let showingMod = false;
 
 const authScreen = document.getElementById("authScreen");
 const chatApp = document.getElementById("chatApp");
@@ -202,533 +228,608 @@ const notice = document.getElementById("notice");
 const messageInput = document.getElementById("messageInput");
 
 function showAuth(message = "") {
-  chatApp.classList.add("hidden");
-  authScreen.classList.remove("hidden");
-  authStatus.textContent = message;
+ chatApp.classList.add("hidden");
+ authScreen.classList.remove("hidden");
+ authStatus.textContent = message;
 }
 
 function showChat() {
-  authScreen.classList.add("hidden");
-  chatApp.classList.remove("hidden");
-  document.getElementById("accountName").textContent = currentProfile.username;
+ authScreen.classList.add("hidden");
+ chatApp.classList.remove("hidden");
+ document.getElementById("accountName").textContent = currentProfile.username;
 }
 
 function setSignupMode(enabled) {
-  signupMode = enabled;
-  recoveryMode = false;
-  usernameInput.classList.toggle("hidden", !enabled);
-  usernameInput.required = enabled;
-  passwordInput.autocomplete = enabled ? "new-password" : "current-password";
-  authSubmit.textContent = enabled ? "Create Account" : "Log In";
-  document.getElementById("authDescription").textContent =
-    enabled ? "Create your Chat Lounge account." : "Welcome! Log in to your account.";
-  document.getElementById("switchAuth").textContent =
-    enabled ? "Already have an account? Log in" : "Need an account? Sign up";
-  document.getElementById("forgotPassword").classList.toggle("hidden", enabled);
-  authStatus.textContent = "";
+ signupMode = enabled;
+ recoveryMode = false;
+ usernameInput.classList.toggle("hidden", !enabled);
+ usernameInput.required = enabled;
+ passwordInput.autocomplete = enabled ? "new-password" : "current-password";
+ authSubmit.textContent = enabled ? "Create Account" : "Log In";
+ document.getElementById("authDescription").textContent =
+  enabled ? "Create your Chat Lounge account." : "Welcome! Log in to your account.";
+ document.getElementById("switchAuth").textContent =
+  enabled ? "Already have an account? Log in" : "Need an account? Sign up";
+ document.getElementById("forgotPassword").classList.toggle("hidden", enabled);
+ authStatus.textContent = "";
 }
 
-document.getElementById("switchAuth").addEventListener("click", () => {
-  setSignupMode(!signupMode);
-});
+document.getElementById("switchAuth").addEventListener("click", () => setSignupMode(!signupMode));
 
 document.getElementById("authForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  authSubmit.disabled = true;
-
-  try {
-    if (recoveryMode) {
-      const { error } = await db.auth.updateUser({ password: passwordInput.value });
-      authStatus.textContent = error ? error.message : "Password updated! You can now log in.";
-      if (!error) {
-        recoveryMode = false;
-        await db.auth.signOut();
-        passwordInput.value = "";
-        passwordInput.placeholder = "Password";
-        setSignupMode(false);
-      }
-      return;
-    }
-
-    authStatus.textContent = signupMode ? "Creating your account..." : "Logging in...";
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
-
-    if (signupMode) {
-      const username = usernameInput.value.trim();
-
-      if (username.length < 3 || username.length > 32) {
-        authStatus.textContent = "Your username must be 3–32 characters.";
-        return;
-      }
-
-      if (!/^[a-zA-Z0-9_]+$/.test(username)) {
-        authStatus.textContent = "Use only letters, numbers, and underscores.";
-        return;
-      }
-
-      const { data, error } = await db.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { username },
-          emailRedirectTo: window.location.origin + window.location.pathname
-        }
-      });
-
-      if (error) authStatus.textContent = error.message;
-      else if (data.session) await handleSession(data.session);
-      else authStatus.textContent = "Account created! Check your email and confirm your address before logging in.";
-    } else {
-      const { data, error } = await db.auth.signInWithPassword({ email, password });
-      if (error) authStatus.textContent = error.message;
-      else await handleSession(data.session);
-    }
-  } catch (error) {
-    authStatus.textContent = error.message || "Something went wrong.";
-  } finally {
-    authSubmit.disabled = false;
+ event.preventDefault();
+ authSubmit.disabled = true;
+ try {
+  if (recoveryMode) {
+   const {error} = await db.auth.updateUser({password:passwordInput.value});
+   authStatus.textContent = error ? error.message : "Password updated! You can now log in.";
+   if (!error) {
+    recoveryMode = false;
+    await db.auth.signOut();
+    passwordInput.value = "";
+    passwordInput.placeholder = "Password";
+    setSignupMode(false);
+   }
+   return;
   }
+
+  authStatus.textContent = signupMode ? "Creating your account..." : "Logging in...";
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  if (signupMode) {
+   const username = usernameInput.value.trim();
+   if (username.length < 3 || username.length > 32) {
+    authStatus.textContent = "Your username must be 3–32 characters.";
+    return;
+   }
+   if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+    authStatus.textContent = "Use only letters, numbers, and underscores.";
+    return;
+   }
+   const {data,error} = await db.auth.signUp({
+    email,password,
+    options:{
+     data:{username},
+     emailRedirectTo:window.location.origin + window.location.pathname
+    }
+   });
+   if (error) authStatus.textContent = error.message;
+   else if (data.session) await handleSession(data.session);
+   else authStatus.textContent = "Account created! Check your email and confirm your address before logging in.";
+  } else {
+   const {data,error} = await db.auth.signInWithPassword({email,password});
+   if (error) authStatus.textContent = error.message;
+   else await handleSession(data.session);
+  }
+ } catch(error) {
+  authStatus.textContent = error.message || "Something went wrong.";
+ } finally {
+  authSubmit.disabled = false;
+ }
 });
 
 document.getElementById("forgotPassword").addEventListener("click", async () => {
-  const email = emailInput.value.trim();
-  if (!email) {
-    authStatus.textContent = "Enter your email address first.";
-    return;
-  }
-
-  const { error } = await db.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + window.location.pathname
-  });
-
-  authStatus.textContent = error ? error.message : "If an account exists, a password reset email will be sent.";
+ const email = emailInput.value.trim();
+ if (!email) {
+  authStatus.textContent = "Enter your email address first.";
+  return;
+ }
+ const {error} = await db.auth.resetPasswordForEmail(email,{
+  redirectTo:window.location.origin + window.location.pathname
+ });
+ authStatus.textContent = error ? error.message : "If an account exists, a password reset email will be sent.";
 });
 
 async function handleSession(session) {
-  if (!session) {
-    currentUser = null;
-    currentProfile = null;
-    isAdmin = false;
-    clearInterval(refreshTimer);
-    showAuth();
-    return;
+ if (!session) {
+  currentUser=null;currentProfile=null;isAdmin=false;isModerator=false;isTimedOut=false;
+  clearInterval(refreshTimer);showAuth();return;
+ }
+
+ currentUser=session.user;
+ isAdmin=currentUser.app_metadata?.role==="admin";
+
+ const {data:profile,error:profileError}=await db.from("profiles")
+  .select("id,username").eq("id",currentUser.id).single();
+
+ if(profileError||!profile) {
+  await db.auth.signOut();
+  showAuth("Could not load your member profile: "+(profileError?profileError.message:"Profile not found."));
+  return;
+ }
+ currentProfile=profile;
+
+ const {data:banned,error:banError}=await db.rpc("is_user_banned");
+ if(banError) {
+  showAuth("Could not verify account status: "+banError.message);
+  await db.auth.signOut();return;
+ }
+ if(banned===true) {
+  await db.auth.signOut();
+  showAuth("This account has been banned from Chat Lounge.");return;
+ }
+
+ const {data:moderatorData,error:moderatorError}=await db.rpc("is_chat_moderator");
+ if(moderatorError) {
+  showAuth("Could not verify moderator permissions: "+moderatorError.message);
+  await db.auth.signOut();return;
+ }
+ isModerator=moderatorData===true;
+
+ const {data:timeoutData,error:timeoutError}=await db.rpc("is_user_timed_out");
+ if(timeoutError) {
+  showAuth("Could not verify timeout status: "+timeoutError.message);
+  await db.auth.signOut();return;
+ }
+ isTimedOut=timeoutData===true;
+
+ document.getElementById("adminNavigation").classList.toggle("hidden",!isAdmin);
+ document.getElementById("modNavigation").classList.toggle("hidden",!isModerator);
+
+ showChat();
+ showChatView();
+ updateComposerStatus();
+ await loadMessages();
+
+ clearInterval(refreshTimer);
+ refreshTimer=setInterval(async()=>{
+  if(!showingAdmin&&!showingMod) {
+   await checkTimeoutStatus();
+   await loadMessages();
   }
+ },3000);
+}
 
-  currentUser = session.user;
-  isAdmin = currentUser.app_metadata?.role === "admin";
-  document.getElementById("adminNavigation").classList.toggle("hidden", !isAdmin);
+function updateComposerStatus() {
+ const input=messageInput;
+ const sendButton=document.querySelector("#messageForm button");
+ input.disabled=isTimedOut;
+ sendButton.disabled=isTimedOut;
+ input.placeholder=isTimedOut
+  ?"You are timed out and cannot send messages"
+  :"Message #"+currentChannel;
+ notice.textContent=isTimedOut
+  ?"You are timed out. You can still read messages."
+  :"Connected • Messages refresh automatically";
+}
 
-  const { data: profile, error } = await db
-    .from("profiles")
-    .select("id, username")
-    .eq("id", currentUser.id)
-    .single();
-
-  if (error || !profile) {
-    await db.auth.signOut();
-    showAuth("Could not load your member profile: " + (error ? error.message : "Profile not found."));
-    return;
-  }
-
-  currentProfile = profile;
-
-  const { data: banned, error: banError } = await db.rpc("is_user_banned");
-
-  if (banError) {
-    showAuth("Could not verify account status: " + banError.message);
-    await db.auth.signOut();
-    return;
-  }
-
-  if (banned === true) {
-    await db.auth.signOut();
-    showAuth("This account has been banned from Chat Lounge.");
-    return;
-  }
-
-  showChat();
-  showChatView();
-  await loadMessages();
-
-  clearInterval(refreshTimer);
-  refreshTimer = setInterval(() => {
-    if (!showingAdmin) loadMessages();
-  }, 3000);
+async function checkTimeoutStatus() {
+ if(!currentUser)return;
+ const {data,error}=await db.rpc("is_user_timed_out");
+ if(!error) {
+  isTimedOut=data===true;
+  updateComposerStatus();
+ }
 }
 
 function showChatView() {
-  showingAdmin = false;
-  messagesBox.classList.remove("hidden");
-  document.getElementById("composer").classList.remove("hidden");
-  document.getElementById("adminPanel").classList.add("hidden");
-  document.getElementById("topIcon").textContent = "#";
-  document.getElementById("channelTitle").textContent = currentChannel;
+ showingAdmin=false;showingMod=false;
+ messagesBox.classList.remove("hidden");
+ document.getElementById("composer").classList.remove("hidden");
+ document.getElementById("adminPanel").classList.add("hidden");
+ document.getElementById("modPanel").classList.add("hidden");
+ document.getElementById("topIcon").textContent="#";
+ document.getElementById("channelTitle").textContent=currentChannel;
+ updateComposerStatus();
 }
 
 async function loadMessages() {
-  if (!currentUser || showingAdmin) return;
+ if(!currentUser||showingAdmin||showingMod)return;
 
-  const { data, error } = await db
-    .from("messages")
-    .select("id, username, channel, content, created_at")
-    .eq("channel", currentChannel)
-    .order("created_at", { ascending: true })
-    .limit(100);
+ const {data,error}=await db.from("messages")
+  .select("id,user_id,username,channel,content,created_at")
+  .eq("channel",currentChannel)
+  .order("created_at",{ascending:true})
+  .limit(100);
 
-  if (error) {
-    notice.textContent = "Database error: " + error.message;
-    return;
+ if(error) {
+  notice.textContent="Database error: "+error.message;return;
+ }
+
+ messagesBox.replaceChildren();
+
+ (data||[]).forEach(message=>{
+  const wrapper=document.createElement("div");
+  wrapper.className="message";
+
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=(message.username||"?").charAt(0).toUpperCase();
+
+  const details=document.createElement("div");
+  const name=document.createElement("div");
+  name.className="message-name";
+  name.textContent=message.username||"Member";
+
+  const time=document.createElement("span");
+  time.className="message-time";
+  time.textContent=new Date(message.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  name.appendChild(time);
+
+  const content=document.createElement("div");
+  content.className="message-content";
+  content.textContent=message.content;
+  details.append(name,content);
+
+  const canDelete=isAdmin||isModerator||message.user_id===currentUser.id;
+  if(canDelete) {
+   const deleteButton=document.createElement("button");
+   deleteButton.className="delete-button";
+   deleteButton.textContent=(isAdmin||isModerator)&&message.user_id!==currentUser.id
+    ?"Delete for everyone":"Delete my message";
+   deleteButton.addEventListener("click",()=>deleteMessage(message.id));
+   details.appendChild(deleteButton);
   }
 
-  notice.textContent = "Connected • Messages refresh automatically";
-  messagesBox.replaceChildren();
+  wrapper.append(avatar,details);
+  messagesBox.appendChild(wrapper);
+ });
 
-  (data || []).forEach(message => {
-    const wrapper = document.createElement("div");
-    wrapper.className = "message";
-
-    const avatar = document.createElement("div");
-    avatar.className = "avatar";
-    avatar.textContent = (message.username || "?").charAt(0).toUpperCase();
-
-    const details = document.createElement("div");
-    const name = document.createElement("div");
-    name.className = "message-name";
-    name.textContent = message.username || "Member";
-
-    const time = document.createElement("span");
-    time.className = "message-time";
-    time.textContent = new Date(message.created_at).toLocaleTimeString([], {
-      hour: "2-digit", minute: "2-digit"
-    });
-    name.appendChild(time);
-
-    const content = document.createElement("div");
-    content.className = "message-content";
-    content.textContent = message.content;
-
-    details.append(name, content);
-
-    if (isAdmin) {
-      const deleteButton = document.createElement("button");
-      deleteButton.className = "delete-button";
-      deleteButton.textContent = "Delete message";
-      deleteButton.addEventListener("click", () => deleteMessage(message.id));
-      details.appendChild(deleteButton);
-    }
-
-    wrapper.append(avatar, details);
-    messagesBox.appendChild(wrapper);
-  });
-
-  messagesBox.scrollTop = messagesBox.scrollHeight;
+ messagesBox.scrollTop=messagesBox.scrollHeight;
 }
 
 async function deleteMessage(messageId) {
-  if (!isAdmin) return;
-  if (!confirm("Are you sure you want to delete this message?")) return;
+ if(!currentUser)return;
+ if(!confirm("Delete this message for everyone?"))return;
 
-  const { error } = await db.from("messages").delete().eq("id", messageId);
-
-  if (error) {
-    notice.textContent = "Could not delete message: " + error.message;
-    return;
-  }
-
-  await loadMessages();
+ const {error}=await db.from("messages").delete().eq("id",messageId);
+ if(error) {
+  notice.textContent="Could not delete message: "+error.message;return;
+ }
+ await loadMessages();
 }
 
-document.getElementById("messageForm").addEventListener("submit", async event => {
-  event.preventDefault();
+document.getElementById("messageForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const content=messageInput.value.trim();
+ if(!content||!currentUser||!currentProfile||isTimedOut)return;
 
-  const content = messageInput.value.trim();
-  if (!content || !currentUser || !currentProfile) return;
+ messageInput.disabled=true;
+ const {error}=await db.from("messages").insert({
+  user_id:currentUser.id,
+  username:currentProfile.username,
+  channel:currentChannel,
+  content
+ });
+ messageInput.disabled=isTimedOut;
 
-  messageInput.disabled = true;
+ if(error) {
+  notice.textContent=error.message.includes("timeout")
+   ?"You are timed out and cannot send messages."
+   :"Could not send: "+error.message;
+  await checkTimeoutStatus();
+  return;
+ }
 
-  const { error } = await db.from("messages").insert({
-    user_id: currentUser.id,
-    username: currentProfile.username,
-    channel: currentChannel,
-    content
-  });
-
-  messageInput.disabled = false;
-
-  if (error) {
-    notice.textContent = "Could not send: " + error.message;
-    return;
-  }
-
-  messageInput.value = "";
-  await loadMessages();
-  messageInput.focus();
+ messageInput.value="";
+ await loadMessages();
+ messageInput.focus();
 });
 
-document.querySelectorAll("[data-channel]").forEach(button => {
-  button.addEventListener("click", () => {
-    if (showingAdmin) showChatView();
-
-    document.querySelectorAll("[data-channel]").forEach(item =>
-      item.classList.remove("active")
-    );
-
-    button.classList.add("active");
-    currentChannel = button.dataset.channel;
-    document.getElementById("channelTitle").textContent = currentChannel;
-    messageInput.placeholder = "Message #" + currentChannel;
-    loadMessages();
-  });
+document.querySelectorAll("[data-channel]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  if(showingAdmin||showingMod)showChatView();
+  document.querySelectorAll("[data-channel]").forEach(item=>item.classList.remove("active"));
+  button.classList.add("active");
+  currentChannel=button.dataset.channel;
+  document.getElementById("channelTitle").textContent=currentChannel;
+  messageInput.placeholder="Message #"+currentChannel;
+  loadMessages();
+ });
 });
 
-document.getElementById("adminButton").addEventListener("click", async () => {
-  if (!isAdmin) return;
-
-  showingAdmin = true;
-  messagesBox.classList.add("hidden");
-  document.getElementById("composer").classList.add("hidden");
-  document.getElementById("adminPanel").classList.remove("hidden");
-  document.getElementById("topIcon").textContent = "⚙";
-  document.getElementById("channelTitle").textContent = "Admin Dashboard";
-  notice.textContent = "Administrator tools";
-  await loadMembers();
+document.getElementById("adminButton").addEventListener("click",async()=>{
+ if(!isAdmin)return;
+ showingAdmin=true;showingMod=false;
+ messagesBox.classList.add("hidden");
+ document.getElementById("composer").classList.add("hidden");
+ document.getElementById("modPanel").classList.add("hidden");
+ document.getElementById("adminPanel").classList.remove("hidden");
+ document.getElementById("topIcon").textContent="⚙";
+ document.getElementById("channelTitle").textContent="Admin Dashboard";
+ notice.textContent="Administrator tools";
+ await loadMembers();
 });
 
-document.getElementById("backToChat").addEventListener("click", async () => {
-  showChatView();
-  await loadMessages();
+document.getElementById("modButton").addEventListener("click",async()=>{
+ if(!isModerator)return;
+ showingMod=true;showingAdmin=false;
+ messagesBox.classList.add("hidden");
+ document.getElementById("composer").classList.add("hidden");
+ document.getElementById("adminPanel").classList.add("hidden");
+ document.getElementById("modPanel").classList.remove("hidden");
+ document.getElementById("topIcon").textContent="🛡";
+ document.getElementById("channelTitle").textContent="Moderator Panel";
+ notice.textContent="Moderation tools";
+ await loadModMembers();
 });
 
-document.getElementById("refreshMembers").addEventListener("click", loadMembers);
+document.getElementById("backToChat").addEventListener("click",async()=>{
+ showChatView();await loadMessages();
+});
+document.getElementById("modBackToChat").addEventListener("click",async()=>{
+ showChatView();await loadMessages();
+});
+document.getElementById("refreshMembers").addEventListener("click",loadMembers);
+document.getElementById("refreshModMembers").addEventListener("click",loadModMembers);
 
 async function loadMembers() {
-  if (!isAdmin) return;
+ if(!isAdmin)return;
+ const status=document.getElementById("adminStatus");
+ const rows=document.getElementById("memberRows");
+ status.textContent="Loading members...";
+ rows.replaceChildren();
 
-  const status = document.getElementById("adminStatus");
-  const rows = document.getElementById("memberRows");
+ const [{data:members,error:memberError},{data:roles,error:roleError}]=await Promise.all([
+  db.rpc("admin_list_members"),
+  db.rpc("mod_list_members")
+ ]);
 
-  status.textContent = "Loading members...";
-  rows.replaceChildren();
+ if(memberError||roleError) {
+  status.textContent="Could not load members: "+(memberError||roleError).message;
+  return;
+ }
 
-  const { data, error } = await db.rpc("admin_list_members");
+ const roleMap=new Map((roles||[]).map(person=>[person.user_id,person]));
+ status.textContent="Registered members: "+(members||[]).length;
 
-  if (error) {
-    status.textContent = "Could not load members: " + error.message;
-    return;
+ (members||[]).forEach(member=>{
+  const row=document.createElement("tr");
+  const roleInfo=roleMap.get(member.user_id);
+  const role=roleInfo?.role||"member";
+
+  const usernameCell=document.createElement("td");
+  usernameCell.textContent=member.username||"No username";
+
+  const emailCell=document.createElement("td");
+  emailCell.textContent=member.email||"Unavailable";
+
+  const dateCell=document.createElement("td");
+  dateCell.textContent=member.created_at?new Date(member.created_at).toLocaleDateString():"Unknown";
+
+  const statusCell=document.createElement("td");
+  if(!member.is_banned)statusCell.textContent="Active";
+  else if(member.ban_expires_at)statusCell.textContent="Banned until "+new Date(member.ban_expires_at).toLocaleString();
+  else statusCell.textContent="Permanently banned";
+
+  const roleCell=document.createElement("td");
+  roleCell.textContent=role.charAt(0).toUpperCase()+role.slice(1);
+
+  const roleControls=document.createElement("td");
+  if(member.user_id!==currentUser.id&&role!=="admin") {
+   const roleButton=document.createElement("button");
+   roleButton.className="role-button";
+   roleButton.textContent=role==="moderator"?"Remove Mod":"Make Mod";
+   roleButton.addEventListener("click",()=>changeModerator(member.user_id,member.username,role!=="moderator"));
+   roleControls.appendChild(roleButton);
+  } else {
+   roleControls.textContent=member.user_id===currentUser.id?"Your account":"Administrator";
   }
 
-  status.textContent = "Registered members: " + (data || []).length;
+  const actionCell=document.createElement("td");
+  if(member.user_id===currentUser.id) {
+   actionCell.textContent="Your account";
+  } else if(member.is_banned) {
+   const unbanButton=document.createElement("button");
+   unbanButton.className="unban-button";
+   unbanButton.textContent="Unban";
+   unbanButton.addEventListener("click",()=>unbanMember(member.user_id,member.username));
+   actionCell.appendChild(unbanButton);
+  } else {
+   const controls=document.createElement("div");
+   controls.className="ban-controls";
+   const durationInput=document.createElement("input");
+   durationInput.type="text";
+   durationInput.placeholder="Example: 3 days";
+   durationInput.value="1 hour";
+   durationInput.setAttribute("aria-label","Ban duration");
 
-  (data || []).forEach(member => {
-    const row = document.createElement("tr");
+   const banButton=document.createElement("button");
+   banButton.className="ban-button";
+   banButton.textContent="Ban";
+   banButton.addEventListener("click",()=>banMember(member.user_id,member.username,durationInput.value));
+   controls.append(durationInput,banButton);
+   actionCell.appendChild(controls);
+  }
 
-    const usernameCell = document.createElement("td");
-    usernameCell.textContent = member.username || "No username";
-
-    const emailCell = document.createElement("td");
-    emailCell.textContent = member.email || "Unavailable";
-
-    const dateCell = document.createElement("td");
-    dateCell.textContent = member.created_at
-      ? new Date(member.created_at).toLocaleDateString()
-      : "Unknown";
-
-    const statusCell = document.createElement("td");
-
-    if (!member.is_banned) {
-      statusCell.textContent = "Active";
-    } else if (member.ban_expires_at) {
-      statusCell.textContent = "Banned until " +
-        new Date(member.ban_expires_at).toLocaleString();
-    } else {
-      statusCell.textContent = "Permanently banned";
-    }
-
-    const actionCell = document.createElement("td");
-
-    if (member.user_id === currentUser.id) {
-      const ownAccount = document.createElement("span");
-      ownAccount.textContent = "Your account";
-      actionCell.appendChild(ownAccount);
-    } else if (member.is_banned) {
-      const unbanButton = document.createElement("button");
-      unbanButton.className = "unban-button";
-      unbanButton.textContent = "Unban";
-      unbanButton.addEventListener("click", () =>
-        unbanMember(member.user_id, member.username)
-      );
-      actionCell.appendChild(unbanButton);
-    } else {
-      const controls = document.createElement("div");
-      controls.className = "ban-controls";
-
-      const durationInput = document.createElement("input");
-      durationInput.type = "text";
-      durationInput.placeholder = "Example: 3 days";
-      durationInput.value = "1 hour";
-      durationInput.setAttribute("aria-label", "Ban duration");
-
-      const banButton = document.createElement("button");
-      banButton.className = "ban-button";
-      banButton.textContent = "Ban";
-
-      banButton.addEventListener("click", () =>
-        banMember(member.user_id, member.username, durationInput.value)
-      );
-
-      controls.append(durationInput, banButton);
-      actionCell.appendChild(controls);
-    }
-
-    row.append(usernameCell, emailCell, dateCell, statusCell, actionCell);
-    rows.appendChild(row);
-  });
+  row.append(usernameCell,emailCell,dateCell,statusCell,roleCell,roleControls,actionCell);
+  rows.appendChild(row);
+ });
 }
 
-async function banMember(userId, username, duration) {
-  if (!isAdmin) return;
+async function changeModerator(userId,username,enable) {
+ if(!isAdmin)return;
+ const action=enable?"make a moderator":"remove moderator permissions from";
+ if(!confirm("Are you sure you want to "+action+" "+username+"?"))return;
 
-  const input = duration.trim().toLowerCase();
-
-  let expiresAt = null;
-  let description = "permanently";
-
-  if (input !== "permanent") {
-    const match = input.match(/^(\d+(?:\.\d+)?)\s*(minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mos?|years?|yrs?|y)$/i);
-
-    if (!match) {
-      document.getElementById("adminStatus").textContent =
-        "Enter a duration like 30 minutes, 5 hours, 3 days, or permanent.";
-      return;
-    }
-
-    const amount = Number(match[1]);
-    const unit = match[2].toLowerCase();
-
-    if (!Number.isFinite(amount) || amount <= 0) {
-      document.getElementById("adminStatus").textContent =
-        "The duration must be greater than zero.";
-      return;
-    }
-
-    const multipliers = {
-      m: 60000,
-      minute: 60000,
-      minutes: 60000,
-      min: 60000,
-      mins: 60000,
-      h: 3600000,
-      hour: 3600000,
-      hours: 3600000,
-      hr: 3600000,
-      hrs: 3600000,
-      d: 86400000,
-      day: 86400000,
-      days: 86400000,
-      w: 604800000,
-      week: 604800000,
-      weeks: 604800000,
-      mo: 2592000000,
-      mos: 2592000000,
-      month: 2592000000,
-      months: 2592000000,
-      y: 31536000000,
-      yr: 31536000000,
-      yrs: 31536000000,
-      year: 31536000000,
-      years: 31536000000
-    };
-
-    const milliseconds = amount * multipliers[unit];
-
-    if (!Number.isFinite(milliseconds) || milliseconds > 100 * 365.25 * 86400000) {
-      document.getElementById("adminStatus").textContent =
-        "Please enter a valid duration of 100 years or less.";
-      return;
-    }
-
-    expiresAt = new Date(Date.now() + milliseconds).toISOString();
-    description = input;
-  }
-
-  if (!confirm("Ban " + username + " for " + description + "?")) return;
-
-  const now = new Date();
-
-  const { error } = await db.from("banned_users").upsert({
-    user_id: userId,
-    reason: "Banned by an administrator",
-    banned_at: now.toISOString(),
-    expires_at: expiresAt
-  }, {
-    onConflict: "user_id"
-  });
-
-  if (error) {
-    document.getElementById("adminStatus").textContent =
-      "Could not ban member: " + error.message;
-    return;
-  }
-
-  await loadMembers();
+ const {error}=await db.rpc("set_moderator",{
+  target_user_id:userId,
+  enable_moderator:enable
+ });
+ if(error) {
+  document.getElementById("adminStatus").textContent="Could not update role: "+error.message;
+  return;
+ }
+ await loadMembers();
 }
 
-async function unbanMember(userId, username) {
-  if (!isAdmin) return;
-  if (!confirm("Unban " + (username || "this member") + "?")) return;
+function parseDuration(input) {
+ const match=input.trim().toLowerCase().match(/^(\d+(?:\.\d+)?)\s*(minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mos?|years?|yrs?|y)$/);
+ if(!match)return null;
 
-  const { error } = await db.from("banned_users").delete().eq("user_id", userId);
-
-  if (error) {
-    document.getElementById("adminStatus").textContent =
-      "Could not unban member: " + error.message;
-    return;
-  }
-
-  await loadMembers();
+ const amount=Number(match[1]);
+ const unit=match[2];
+ const multipliers={
+  m:60,minute:60,minutes:60,min:60,mins:60,
+  h:3600,hour:3600,hours:3600,hr:3600,hrs:3600,
+  d:86400,day:86400,days:86400,
+  w:604800,week:604800,weeks:604800,
+  mo:2592000,mos:2592000,month:2592000,months:2592000,
+  y:31536000,yr:31536000,yrs:31536000,year:31536000,years:31536000
+ };
+ const seconds=Math.floor(amount*multipliers[unit]);
+ if(!Number.isSafeInteger(seconds)||seconds<60||seconds>31536000)return null;
+ return seconds;
 }
 
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  await db.auth.signOut();
-  clearInterval(refreshTimer);
-  showAuth("You have logged out.");
+async function loadModMembers() {
+ if(!isModerator)return;
+ const status=document.getElementById("modStatus");
+ const rows=document.getElementById("modMemberRows");
+ status.textContent="Loading members...";
+ rows.replaceChildren();
+
+ const {data,error}=await db.rpc("mod_list_members");
+ if(error) {
+  status.textContent="Could not load members: "+error.message;
+  return;
+ }
+ status.textContent="Members: "+(data||[]).length;
+
+ (data||[]).forEach(member=>{
+  const row=document.createElement("tr");
+
+  const usernameCell=document.createElement("td");
+  usernameCell.textContent=member.username||"No username";
+
+  const roleCell=document.createElement("td");
+  roleCell.textContent=member.role;
+
+  const timeoutCell=document.createElement("td");
+  timeoutCell.textContent=member.is_timed_out
+   ?"Timed out until "+new Date(member.timeout_expires_at).toLocaleString()
+   :"Active";
+
+  const actionCell=document.createElement("td");
+
+  if(member.role==="member"&&member.user_id!==currentUser.id) {
+   const controls=document.createElement("div");
+   controls.className="timeout-controls";
+
+   const durationInput=document.createElement("input");
+   durationInput.type="text";
+   durationInput.placeholder="Example: 30 minutes";
+   durationInput.value="30 minutes";
+
+   const timeoutButton=document.createElement("button");
+   timeoutButton.className="ban-button";
+   timeoutButton.textContent="Time out";
+   timeoutButton.addEventListener("click",()=>timeoutMember(
+    member.user_id,member.username,durationInput.value
+   ));
+
+   controls.append(durationInput,timeoutButton);
+   actionCell.appendChild(controls);
+  } else {
+   actionCell.textContent=member.role==="admin"?"Protected administrator":
+    member.role==="moderator"?"Protected moderator":"Your account";
+  }
+
+  row.append(usernameCell,roleCell,timeoutCell,actionCell);
+  rows.appendChild(row);
+ });
+}
+
+async function timeoutMember(userId,username,durationText) {
+ if(!isModerator)return;
+ const seconds=parseDuration(durationText);
+ if(!seconds) {
+  document.getElementById("modStatus").textContent=
+   "Enter a valid duration from 1 minute to 365 days, such as 30 minutes or 2 days.";
+  return;
+ }
+ if(!confirm("Time out "+username+" for "+durationText+"?"))return;
+
+ const {error}=await db.rpc("timeout_member",{
+  target_user_id:userId,
+  duration_seconds:seconds
+ });
+ if(error) {
+  document.getElementById("modStatus").textContent="Could not time out member: "+error.message;
+  return;
+ }
+ await loadModMembers();
+}
+
+async function banMember(userId,username,duration) {
+ if(!isAdmin)return;
+ const input=duration.trim().toLowerCase();
+ let expiresAt=null;
+ let description="permanently";
+
+ if(input!=="permanent") {
+  const seconds=parseDuration(input);
+  if(!seconds) {
+   document.getElementById("adminStatus").textContent=
+    "Enter a valid duration from 1 minute to 365 days, or type permanent.";
+   return;
+  }
+  expiresAt=new Date(Date.now()+seconds*1000).toISOString();
+  description=input;
+ }
+ if(!confirm("Ban "+username+" for "+description+"?"))return;
+
+ const {error}=await db.from("banned_users").upsert({
+  user_id:userId,
+  reason:"Banned by an administrator",
+  banned_at:new Date().toISOString(),
+  expires_at:expiresAt
+ },{onConflict:"user_id"});
+
+ if(error) {
+  document.getElementById("adminStatus").textContent="Could not ban member: "+error.message;
+  return;
+ }
+ await loadMembers();
+}
+
+async function unbanMember(userId,username) {
+ if(!isAdmin)return;
+ if(!confirm("Unban "+(username||"this member")+"?"))return;
+ const {error}=await db.from("banned_users").delete().eq("user_id",userId);
+ if(error) {
+  document.getElementById("adminStatus").textContent="Could not unban member: "+error.message;
+  return;
+ }
+ await loadMembers();
+}
+
+document.getElementById("logoutButton").addEventListener("click",async()=>{
+ await db.auth.signOut();
+ clearInterval(refreshTimer);
+ showAuth("You have logged out.");
 });
 
-db.auth.onAuthStateChange((event, session) => {
-  if (event === "PASSWORD_RECOVERY") {
-    recoveryMode = true;
-    signupMode = false;
-    usernameInput.classList.add("hidden");
-    document.getElementById("switchAuth").classList.add("hidden");
-    document.getElementById("forgotPassword").classList.add("hidden");
-    passwordInput.value = "";
-    passwordInput.placeholder = "Enter your new password";
-    passwordInput.autocomplete = "new-password";
-    document.getElementById("authDescription").textContent = "Choose a new password.";
-    authSubmit.textContent = "Update Password";
-    showAuth("Enter a new password with at least 8 characters.");
-    return;
-  }
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY") {
+  recoveryMode=true;signupMode=false;
+  usernameInput.classList.add("hidden");
+  document.getElementById("switchAuth").classList.add("hidden");
+  document.getElementById("forgotPassword").classList.add("hidden");
+  passwordInput.value="";
+  passwordInput.placeholder="Enter your new password";
+  passwordInput.autocomplete="new-password";
+  document.getElementById("authDescription").textContent="Choose a new password.";
+  authSubmit.textContent="Update Password";
+  showAuth("Enter a new password with at least 8 characters.");
+  return;
+ }
 
-  if (event === "SIGNED_OUT") {
-    currentUser = null;
-    currentProfile = null;
-    isAdmin = false;
-    clearInterval(refreshTimer);
-    showAuth();
-    return;
-  }
+ if(event==="SIGNED_OUT") {
+  currentUser=null;currentProfile=null;isAdmin=false;isModerator=false;isTimedOut=false;
+  clearInterval(refreshTimer);showAuth();return;
+ }
 
-  if (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED") {
-    if (session) setTimeout(() => handleSession(session), 0);
-  }
+ if(event==="SIGNED_IN"||event==="INITIAL_SESSION") {
+  if(session)setTimeout(()=>handleSession(session),0);
+ }
 });
 
-(async function start() {
-  const { data } = await db.auth.getSession();
-  if (data.session) await handleSession(data.session);
-  else showAuth();
+(async function start(){
+ const {data}=await db.auth.getSession();
+ if(data.session)await handleSession(data.session);
+ else showAuth();
 })();
 </script>
 </body>
