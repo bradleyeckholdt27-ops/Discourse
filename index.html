@@ -1,836 +1,1916 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chat Lounge</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>PHA — Paintball Arena</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#313338;color:#f2f3f5;font-family:Arial,sans-serif}
-button,input,select{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-.auth-screen{min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;background:#1e1f22}
-.auth-card{width:100%;max-width:410px;background:#2b2d31;padding:32px;border-radius:12px}
-.auth-card h1,.auth-card p{text-align:center}
-.auth-card p{color:#b5bac1}
-.auth-card input{width:100%;padding:13px;margin:8px 0;background:#1e1f22;color:white;border:1px solid #444;border-radius:6px}
-.primary{width:100%;padding:13px;margin-top:12px;background:#5865f2;color:white;border:0;border-radius:6px;font-weight:bold}
-.switch{background:none;border:0;color:#8ea1ff;margin-top:18px;width:100%}
-#authStatus{color:#f0b232;font-size:13px;line-height:1.5}
-.app{display:flex;height:100vh}
-.servers{width:68px;background:#1e1f22;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:12px}
-.server{width:46px;height:46px;border-radius:50%;background:#36393f;display:grid;place-items:center;font-size:23px}
-.server.active{background:#5865f2;border-radius:15px}
-.channels{width:225px;background:#2b2d31;padding:20px 12px;overflow-y:auto}
-.brand{font-size:20px;font-weight:bold;margin:0 0 25px 8px}
-.section{color:#949ba4;font-size:12px;margin:22px 8px 9px}
-.channel{padding:11px;border-radius:6px;cursor:pointer;color:#b5bac1;margin-bottom:4px}
-.channel:hover,.channel.active{background:#404249;color:white}
-.account{border-top:1px solid #41434a;margin-top:25px;padding-top:15px;overflow-wrap:anywhere}
-.account-name{font-weight:bold;margin:8px}
-.small-button{background:#404249;border:0;color:white;border-radius:5px;padding:8px 10px;margin:5px 3px}
-.admin-button,.mod-button{width:100%;padding:10px;border:0;color:white;border-radius:6px;margin-top:10px;font-weight:bold}
-.admin-button{background:#5865f2}
-.mod-button{background:#248046}
-.main{flex:1;display:flex;flex-direction:column;min-width:0}
-.top{min-height:60px;border-bottom:1px solid #25262a;display:flex;align-items:center;padding:0 20px;font-weight:bold;gap:10px}
-.messages{flex:1;overflow-y:auto;padding:20px}
-.message{display:flex;gap:12px;margin-bottom:20px}
-.avatar{width:40px;height:40px;border-radius:50%;background:#5865f2;display:grid;place-items:center;font-weight:bold;flex-shrink:0}
-.message-name{font-weight:bold;margin-bottom:5px}
-.message-time{color:#949ba4;font-size:11px;margin-left:8px}
-.message-content{color:#dbdee1;overflow-wrap:anywhere;white-space:pre-wrap}
-.composer{padding:15px 20px 22px}
-.composer form{display:flex;background:#383a40;border-radius:9px;padding:5px;gap:8px}
-.composer input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:white;padding:12px}
-.composer button{border:0;background:#5865f2;color:white;padding:0 20px;border-radius:7px;font-weight:bold}
-#notice{color:#f0b232;font-size:12px;padding:7px 20px}
-.members{width:175px;background:#2b2d31;padding:20px 15px}
-.members h3{color:#949ba4;font-size:12px}
-.member{margin:18px 0;color:#dbdee1;overflow-wrap:anywhere}
-.status{color:#23a55a;margin-right:8px}
-.admin-panel{flex:1;overflow-y:auto;padding:20px}
-.admin-panel h2{margin-top:0}
-.admin-panel p{color:#b5bac1}
-.admin-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
-.admin-table-wrap{overflow-x:auto}
-.admin-table{width:100%;border-collapse:collapse;min-width:750px}
-.admin-table th,.admin-table td{text-align:left;padding:12px 9px;border-bottom:1px solid #484a52}
-.admin-table th{color:#b5bac1;font-size:13px}
-.admin-table td{font-size:13px;overflow-wrap:anywhere}
-.ban-button,.delete-button{background:#da373c;color:white;border:0;border-radius:5px;padding:7px 10px}
-.unban-button{background:#248046;color:white;border:0;border-radius:5px;padding:7px 10px}
-.delete-button{margin-top:5px;font-size:11px}
-.back-button{background:#404249;color:white;border:0;border-radius:5px;padding:9px 13px}
-.admin-status{color:#f0b232;margin:12px 0;white-space:pre-wrap}
-.ban-controls{display:flex;flex-direction:column;gap:6px;min-width:160px}
-.ban-controls input,.timeout-controls input{background:#383a40;color:white;border:1px solid #555;border-radius:5px;padding:9px;width:100%;min-width:130px}
-.ban-controls button,.timeout-controls button{width:100%}
-.timeout-controls{display:flex;flex-direction:column;gap:6px;min-width:140px}
-.role-button{background:#5865f2;color:white;border:0;border-radius:5px;padding:7px 10px}
-.muted{color:#949ba4}
-@media(max-width:750px){.members{display:none}.channels{width:175px}}
-@media(max-width:480px){
- .servers{width:55px;padding:10px 5px}
- .server{width:40px;height:40px}
- .channels{width:140px;padding:12px 7px}
- .brand{font-size:16px}
- .messages{padding:12px}
- .composer{padding:10px}
-}
+html,body{margin:0;height:100%;background:#111;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;color:#eee;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;cursor:crosshair}
+[hidden]{display:none!important}
+button{font-family:inherit;cursor:pointer}
+.btn{background:#ffd166;color:#111;border:0;border-radius:6px;padding:8px 16px;font-weight:700;font-size:14px;transition:transform .08s,filter .08s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.alt{background:#2b2d33;color:#eee;border:2px solid #444}
+.btn.red{background:#e63946;color:#fff}
+.btn.blu{background:#3a86ff;color:#fff}
+.btn.grn{background:#52b788;color:#111}
+.btn.sm{padding:5px 10px;font-size:12px}
+
+/* Intro Screen — Petty Larceny exact vibe */
+#intro{position:fixed;inset:0;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:40;padding:16px}
+#intro h1{font-family:Impact,Haettenschweiler,'Arial Narrow Bold',sans-serif;font-style:italic;font-size:clamp(42px,8vw,68px);letter-spacing:8px;margin:0;color:#ff9f1c;text-shadow:3px 3px 0 #c1121f,6px 6px 0 #000}
+#intro .sub{color:#ffd166;font-weight:700;letter-spacing:2px;font-size:13px;margin:6px 0 14px;text-transform:uppercase}
+#intro .controls{color:#ccc;font-size:13px;line-height:1.55;margin:10px 0 18px;max-width:560px}
+#intro .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin-bottom:10px}
+#intro input{background:#1f232b;border:2px solid #444;border-radius:6px;padding:9px 12px;color:#fff;font-size:14px;font-weight:700;width:190px;text-align:center;outline:none}
+#intro input:focus{border-color:#ffd166}
+
+/* Shared Dark Rounded Panel (Petty Larceny #phone style) */
+.panel{position:fixed;background:#15171cf2;border:3px solid #333;border-radius:20px;box-shadow:0 0 40px #000c;color:#eee;z-index:30}
+
+/* Top-Right Live Leaderboard */
+#lb{position:fixed;right:14px;top:14px;width:244px;background:#15171cd9;border:2px solid #333;border-radius:14px;padding:8px 10px;box-shadow:0 6px 24px #000a;z-index:10;pointer-events:none;font-size:12px}
+#lb .lbh{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#ffd166;letter-spacing:.5px;border-bottom:1px solid #333;padding-bottom:4px;margin-bottom:5px;font-size:11px;text-transform:uppercase;gap:6px}
+#lb .lbdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff595e;margin-right:4px;vertical-align:middle}
+#lb .lbdot.on{background:#52b788}
+#lb .lbdot.wait{background:#ffd166}
+#lb .lbt{display:flex;gap:6px;margin-bottom:5px;font-weight:800;font-size:11px}
+#lb .lbt span{flex:1;text-align:center;border-radius:5px;padding:2px 4px}
+#lb .lbr{display:grid;grid-template-columns:16px 10px 1fr 28px 38px 26px;align-items:center;gap:4px;padding:2px 3px;border-radius:5px;font-variant-numeric:tabular-nums}
+#lb .lbr.me{background:#ffd1662b;border:1px solid #ffd16677;font-weight:800}
+#lb .lbr.hdr{color:#888;font-size:10px;font-weight:700;padding-bottom:2px}
+#lb .dot{width:8px;height:8px;border-radius:50%;border:1px solid #000}
+#lb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lb .st{color:#ff9f1c;font-weight:800;text-align:right;font-size:11px}
+#lb .empty{color:#888;font-size:11px;text-align:center;padding:6px 0 2px}
+
+/* Armory / Shop (Press B) */
+#shop{left:50%;top:50%;transform:translate(-50%,-50%);width:min(860px,95vw);height:min(620px,89vh);display:flex;flex-direction:column;overflow:hidden}
+#shop .sh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:2px solid #2a2d35;gap:10px;flex-wrap:wrap}
+#shop .sh .ttl{font-family:Impact,sans-serif;font-style:italic;font-size:24px;color:#ff9f1c;letter-spacing:2px;text-shadow:2px 2px 0 #000}
+#shop .cr{color:#8f8;font-weight:800;font-size:16px;background:#1f232b;padding:5px 12px;border-radius:8px;border:1px solid #354}
+#shop .tabs{display:flex;gap:6px;padding:8px 14px;background:#101216;border-bottom:2px solid #2a2d35;flex-wrap:wrap}
+#shop .tab{background:#1f232b;color:#bbb;border:2px solid transparent;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px}
+#shop .tab.on{background:#ffd166;color:#111}
+#shop .body{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+.cat{background:#23262e;color:#ccc;border:1px solid #383c46;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:700}
+.cat.on{background:#ff9f1c;color:#111;border-color:#ff9f1c}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px}
+.card{background:#1f232b;border:2px solid #2e323c;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;transition:border-color .1s}
+.card:hover{border-color:#555}
+.card.eq{border-color:#ffd166;background:#262930}
+.card.eq2{border-color:#4cc9f0;background:#1d2730}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.card b{font-size:14px}
+.card .meta{font-size:11px;color:#9aa;line-height:1.3}
+.rar{font-size:10px;font-weight:800;padding:2px 6px;border-radius:4px;text-transform:uppercase;color:#111}
+.rar.Common{background:#9aa0a6}.rar.Rare{background:#4cc9f0}.rar.Epic{background:#b565f2;color:#fff}.rar.Legendary{background:#ff9f1c}.rar.Mythic{background:linear-gradient(90deg,#ff4d6d,#ffd166,#4cc9f0,#72efdd);color:#111}
+.bars{display:flex;flex-direction:column;gap:3px;font-size:10px;color:#aaa}
+.bar{display:flex;align-items:center;gap:5px}
+.bar>i{flex:1;height:5px;background:#111;border-radius:3px;overflow:hidden;display:block}
+.bar>i>b{display:block;height:100%;background:#ffd166}
+.prev-wrap{display:flex;gap:14px;align-items:center;background:#101216;border:2px solid #2a2d35;border-radius:12px;padding:10px 14px;flex-wrap:wrap}
+#prevCv{background:#3f7d3a;border:2px solid #000;border-radius:8px;width:110px;height:80px;image-rendering:pixelated}
+.swatch{height:38px;border-radius:8px;border:2px solid #000;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;text-shadow:0 1px 2px #000;color:#fff}
+
+/* Roulette Crate Roll */
+#roulette{position:relative;height:78px;overflow:hidden;background:#0d0e11;border:2px solid #444;border-radius:10px;margin:6px 0}
+#rTrack{display:flex;height:100%;align-items:center;will-change:transform}
+.rItem{min-width:110px;height:66px;margin:0 3px;border-radius:8px;border:2px solid #000;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:800;text-align:center;padding:4px;box-sizing:border-box;text-shadow:0 1px 2px #000}
+#rLine{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#ffd166;transform:translateX(-50%);box-shadow:0 0 8px #ffd166}
+
+/* Lobby Vote Bar */
+#lobbyBar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#15171ceb;border:2px solid #333;border-radius:16px;padding:10px 14px;box-shadow:0 8px 30px #000c;z-index:15;max-width:min(780px,96vw);display:flex;flex-direction:column;gap:8px;font-size:12px}
+#lobbyBar .ltop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#lobbyBar .ltop b{color:#ffd166;font-size:13px;letter-spacing:.5px}
+.votes{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.vbtn{background:#1f232b;border:2px solid #383c46;color:#eee;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;display:flex;gap:6px;align-items:center}
+.vbtn.on{border-color:#ffd166;background:#342d18;color:#ffd166}
+.vbtn .vc{background:#0008;padding:1px 6px;border-radius:10px;font-size:11px;color:#8f8}
+
+/* Round End Card */
+#roundEnd{left:50%;top:42%;transform:translate(-50%,-50%);width:min(440px,92vw);padding:18px 22px;text-align:center}
+#roundEnd h2{font-family:Impact,sans-serif;font-style:italic;font-size:36px;margin:0;letter-spacing:3px;text-shadow:2px 2px 0 #000}
+#roundEnd .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;font-size:13px}
+#roundEnd .stats>div{background:#1f232b;border-radius:8px;padding:8px}
+
+/* Full Scoreboard (Hold Tab) */
+#bigTab{left:50%;top:50%;transform:translate(-50%,-50%);width:min(680px,94vw);max-height:80vh;overflow:auto;padding:14px 18px}
+#bigTab table{width:100%;border-collapse:collapse;font-size:13px}
+#bigTab th{color:#ffd166;text-align:left;border-bottom:2px solid #333;padding:6px 4px;font-size:11px;text-transform:uppercase}
+#bigTab td{padding:5px 4px;border-bottom:1px solid #222}
+#bigTab tr.me{background:#ffd16622;font-weight:700}
+
+/* Online Server Config Modal */
+#netModal{left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,94vw);padding:16px 20px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+#netModal input{background:#1f232b;border:2px solid #383c46;border-radius:6px;padding:7px 10px;color:#fff;font-size:13px;width:100%;box-sizing:border-box}
+#netModal label{color:#aaa;font-size:11px;font-weight:700;display:block;margin-top:4px}
+
+/* Touch Controls — Petty Larceny exact style */
+#tc{position:fixed;inset:0;pointer-events:none;z-index:20}
+.tb{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid #fff8;color:#fff;font:bold 12px system-ui;display:flex;align-items:center;justify-content:center;text-align:center}
+@media(max-width:760px){#lb{width:176px;font-size:10px;padding:6px 7px}#lb .lbr{grid-template-columns:13px 8px 1fr 22px 30px 18px}}
 </style>
 </head>
 <body>
+<canvas id="c"></canvas>
 
-<section class="auth-screen" id="authScreen">
- <div class="auth-card">
-  <h1>💬 Chat Lounge</h1>
-  <p id="authDescription">Welcome! Log in to your account.</p>
-  <form id="authForm">
-   <input id="usernameInput" placeholder="Choose a username" maxlength="32" autocomplete="username" class="hidden">
-   <input id="emailInput" type="email" placeholder="Email address" required autocomplete="email">
-   <input id="passwordInput" type="password" placeholder="Password" required minlength="8" autocomplete="current-password">
-   <button class="primary" id="authSubmit" type="submit">Log In</button>
-  </form>
-  <button class="switch" id="switchAuth" type="button">Need an account? Sign up</button>
-  <button class="switch" id="forgotPassword" type="button">Forgot your password?</button>
-  <p id="authStatus" role="status"></p>
- </div>
-</section>
+<!-- Top-Right Live Leaderboard -->
+<div id="lb" hidden>
+  <div class="lbh"><span id="lbMode">TDM</span><span id="lbMeta"><i class="lbdot wait" id="lbDot"></i>1 / 12</span></div>
+  <div class="lbt" id="lbTeams" hidden></div>
+  <div class="lbr hdr"><span>#</span><span></span><span>PLAYER</span><span style="text-align:right">TAG</span><span style="text-align:right">PTS</span><span style="text-align:right">🔥</span></div>
+  <div id="lbRows"></div>
+</div>
 
-<div class="app hidden" id="chatApp">
- <aside class="servers">
-  <div class="server active">💬</div>
-  <div class="server">🎮</div>
-  <div class="server">🎵</div>
-  <div class="server">😂</div>
- </aside>
-
- <aside class="channels">
-  <div class="brand">Chat Lounge</div>
-  <div class="section">TEXT CHANNELS</div>
-  <div class="channel active" data-channel="general"># general</div>
-  <div class="channel" data-channel="gaming"># gaming</div>
-  <div class="channel" data-channel="music"># music</div>
-  <div class="channel" data-channel="memes"># memes</div>
-  <div class="section">VOICE CHANNELS</div>
-  <div class="channel">🔊 General Voice</div>
-  <div class="channel">🔊 Gaming Voice</div>
-
-  <div id="adminNavigation" class="hidden">
-   <div class="section">ADMINISTRATION</div>
-   <button class="admin-button" id="adminButton">⚙ Admin Dashboard</button>
+<!-- Lobby Vote Bar (30s Intermission) -->
+<div id="lobbyBar" hidden>
+  <div class="ltop">
+    <b id="lobHead">LOBBY · VOTE NEXT MAP &amp; MODE</b>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn sm alt" onclick="switchMyTeam(1)" id="teamRedBtn">Join Red</button>
+      <button class="btn sm alt" onclick="switchMyTeam(2)" id="teamBluBtn">Join Blue</button>
+      <button class="btn sm alt" onclick="toggleShop()">[B] Armory</button>
+      <button class="btn sm alt" onclick="openNet()">Server</button>
+      <button class="btn sm grn" id="skipBtn" onclick="skipLobby()">Start Now</button>
+    </div>
   </div>
+  <div class="votes" id="mapVotes"></div>
+  <div class="votes" id="modeVotes"></div>
+</div>
 
-  <div id="modNavigation" class="hidden">
-   <div class="section">MODERATION</div>
-   <button class="mod-button" id="modButton">🛡 Moderator Panel</button>
+<!-- Armory / Gun Choice (Press B) -->
+<div id="shop" class="panel" hidden>
+  <div class="sh">
+    <span class="ttl">ARMORY &amp; LOADOUT</span>
+    <span class="cr" id="shopCr">$0</span>
+    <div style="display:flex;gap:6px">
+      <button class="btn sm alt" id="soundBtn" onclick="toggleMute()">SFX: ON</button>
+      <button class="btn sm" onclick="toggleShop()">Close [B]</button>
+    </div>
   </div>
-
-  <div class="account">
-   <div class="section">YOUR ACCOUNT</div>
-   <div class="account-name" id="accountName"></div>
-   <button class="small-button" id="logoutButton">Log Out</button>
+  <div class="tabs" id="shopTabs">
+    <button class="tab on" data-t="guns" onclick="setTab('guns')">Guns</button>
+    <button class="tab" data-t="paints" onclick="setTab('paints')">Paints</button>
+    <button class="tab" data-t="crates" onclick="setTab('crates')">Crates</button>
+    <button class="tab" data-t="streaks" onclick="setTab('streaks')">Streaks</button>
+    <button class="tab" data-t="bounties" onclick="setTab('bounties')">Bounties</button>
+    <button class="tab" data-t="stats" onclick="setTab('stats')">Stats</button>
   </div>
- </aside>
+  <div class="body" id="shopBody"></div>
+</div>
 
- <main class="main">
-  <header class="top">
-   <span id="topIcon">#</span><span id="channelTitle">general</span>
-  </header>
-  <div id="notice">Connecting...</div>
-  <div class="messages" id="messages"></div>
+<!-- Round Summary Card -->
+<div id="roundEnd" class="panel" hidden></div>
 
-  <section class="admin-panel hidden" id="adminPanel">
-   <button class="back-button" id="backToChat">← Back to Chat</button>
-   <h2>⚙ Admin Dashboard</h2>
-   <p>Manage members, moderators, bans, and moderation.</p>
-   <div class="admin-toolbar">
-    <button class="primary" style="width:auto;margin:0" id="refreshMembers">Refresh Members</button>
-   </div>
-   <div class="admin-status" id="adminStatus">Loading members...</div>
-   <div class="admin-table-wrap">
-    <table class="admin-table">
-     <thead>
-      <tr>
-       <th>Username</th><th>Email</th><th>Joined</th>
-       <th>Status</th><th>Role</th><th>Role controls</th><th>Ban controls</th>
-      </tr>
-     </thead>
-     <tbody id="memberRows"></tbody>
-    </table>
-   </div>
-  </section>
+<!-- Hold-Tab Full Scoreboard -->
+<div id="bigTab" class="panel" hidden></div>
 
-  <section class="admin-panel hidden" id="modPanel">
-   <button class="back-button" id="modBackToChat">← Back to Chat</button>
-   <h2>🛡 Moderator Panel</h2>
-   <p>Time out regular members. You cannot time out administrators or moderators.</p>
-   <div class="admin-toolbar">
-    <button class="primary" style="width:auto;margin:0" id="refreshModMembers">Refresh Members</button>
-   </div>
-   <div class="admin-status" id="modStatus">Loading members...</div>
-   <div class="admin-table-wrap">
-    <table class="admin-table">
-     <thead>
-      <tr><th>Username</th><th>Role</th><th>Timeout status</th><th>Timeout duration</th></tr>
-     </thead>
-     <tbody id="modMemberRows"></tbody>
-    </table>
-   </div>
-  </section>
-
-  <div class="composer" id="composer">
-   <form id="messageForm">
-    <input id="messageInput" placeholder="Message #general" maxlength="2000" autocomplete="off">
-    <button type="submit">Send</button>
-   </form>
+<!-- Online Multiplayer Room Modal -->
+<div id="netModal" class="panel" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <b style="color:#ffd166;font-size:16px">Online Multiplayer Room</b>
+    <button class="btn sm alt" onclick="closeNet()">✕</button>
   </div>
- </main>
+  <div id="netStatus" style="background:#1f232b;border-radius:8px;padding:7px 10px;font-size:12px;color:#ffd166">Ready to connect</div>
+  <div style="color:#aaa;font-size:12px;line-height:1.4">Connected via Supabase Realtime WebSockets (players only, zero bots). Change the room code to play privately with friends, or share <b>?room=code</b> in the URL.</div>
+  <label>Room Code</label><input id="nRoom" value="public" maxlength="24">
+  <label>Supabase Project URL</label><input id="nUrl" placeholder="https://xxxx.supabase.co">
+  <label>Supabase Publishable Key</label><input id="nKey" placeholder="sb_publishable_...">
+  <div style="display:flex;gap:8px;margin-top:8px;justify-content:space-between;align-items:center">
+    <button class="btn sm alt" onclick="resetNetDefaults()">Use Default</button>
+    <div style="display:flex;gap:8px">
+      <button class="btn sm alt" onclick="netDisconnect()">Disconnect</button>
+      <button class="btn sm" onclick="saveAndConnectNet()">Connect</button>
+    </div>
+  </div>
+</div>
 
- <aside class="members">
-  <h3>CHAT LOUNGE</h3>
-  <div class="member"><span class="status">●</span>Members</div>
-  <div class="member">Welcome to Chat Lounge!</div>
- </aside>
+<!-- Intro Screen -->
+<div id="intro">
+  <h1>PHA ARENA</h1>
+  <div class="sub">Online Multiplayer Paintball · 5 Min Rounds · 30 Sec Lobby</div>
+  <div class="row">
+    <input id="nameIn" maxlength="16" placeholder="Player name">
+    <button class="btn" id="playBtn">PLAY</button>
+    <button class="btn alt" onclick="openNet()">Online Room</button>
+  </div>
+  <div class="controls">
+    <b>WASD / Arrows</b> Move · <b>Mouse</b> Aim &amp; Shoot · <b>B</b> Gun Choice / Armory / Paints / Crates<br>
+    <b>1 / 2 / Wheel</b> Primary &amp; Secondary · <b>R</b> Reload · <b>Shift</b> Sprint · <b>Space</b> Dash · <b>E / Right-Click</b> Paint Balloon<br>
+    <b>3</b> Radar · <b>4</b> Paint Turret · <b>5</b> Air Splat · <b>6</b> Mega Splash · <b>Hold Tab</b> Full Board · <b>M</b> Mute
+  </div>
+  <div style="font-size:12px;color:#666">eclipses.lol · marsscript.github.io/pha</div>
 </div>
 
 <script>
-const SUPABASE_URL = "https://wlbahdtwpysrpvkdvtjy.supabase.co";
-const SUPABASE_KEY = "sb_publishable_7srA5TxQxIxtbYgeJ982CA_zED0d2nB";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+'use strict';
+// ============================================================================
+// ONLINE MULTIPLAYER CONFIG (Supabase Realtime WebSockets — players only)
+// ============================================================================
+const ONLINE_CFG = {
+  supabaseUrl: 'https://lasaafqpruwvunvawlbh.supabase.co',
+  supabaseKey: 'sb_publishable_6xyINuzJ2JYMx7eeozAvTg_Hsjk2Obs',
+  room: 'public',
+  autoConnect: true
+};
 
-let currentUser = null;
-let currentProfile = null;
-let currentChannel = "general";
-let signupMode = false;
-let refreshTimer = null;
-let isAdmin = false;
-let isModerator = false;
-let isTimedOut = false;
-let recoveryMode = false;
-let showingAdmin = false;
-let showingMod = false;
+// ---------- core helpers (Petty Larceny style) ----------
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const fit = () => { cv.width = innerWidth; cv.height = innerHeight; };
+addEventListener('resize', fit); fit();
 
-const authScreen = document.getElementById("authScreen");
-const chatApp = document.getElementById("chatApp");
-const authStatus = document.getElementById("authStatus");
-const usernameInput = document.getElementById("usernameInput");
-const emailInput = document.getElementById("emailInput");
-const passwordInput = document.getElementById("passwordInput");
-const authSubmit = document.getElementById("authSubmit");
-const messagesBox = document.getElementById("messages");
-const notice = document.getElementById("notice");
-const messageInput = document.getElementById("messageInput");
+const TAU = Math.PI * 2;
+const R = (a, b) => a + Math.random() * (b - a);
+const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const angd = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+const sh = (c, a) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, parseInt(c.substr(i, 2), 16) + a)).toString(16).padStart(2, '0')).join('');
+const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const fmtTime = s => { s = Math.max(0, Math.ceil(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const hueHex = h => {
+  h = ((h % 360) + 360) % 360; const f = (n, k = (n + h / 30) % 12) => 0.55 - 0.45 * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+  return '#' + [f(0), f(8), f(4)].map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+};
 
-function showAuth(message = "") {
- chatApp.classList.add("hidden");
- authScreen.classList.remove("hidden");
- authStatus.textContent = message;
+// ---------- pixel art tiles & sprites (Petty Larceny exact engine) ----------
+function tile(fn) {
+  const c = document.createElement('canvas'); c.width = c.height = 16; fn(c.getContext('2d'));
+  const d = document.createElement('canvas'); d.width = d.height = 32;
+  const y = d.getContext('2d'); y.imageSmoothingEnabled = false; y.drawImage(c, 0, 0, 32, 32);
+  return g.createPattern(d, 'repeat');
 }
-
-function showChat() {
- authScreen.classList.add("hidden");
- chatApp.classList.remove("hidden");
- document.getElementById("accountName").textContent = currentProfile.username;
+const nz = (x, c, n) => { for (let i = 0; i < n; i++) { x.fillStyle = sh(c, Math.floor(R(-16, 16))); x.fillRect(Math.floor(R(0, 16)), Math.floor(R(0, 16)), 1, 1); } };
+const base = (c, f) => tile(x => { x.fillStyle = c; x.fillRect(0, 0, 16, 16); if (f) f(x); nz(x, c, 22); });
+const PT = {
+  road: base('#4b4a68'),
+  conc: base('#6f6f78', x => { x.fillStyle = '#5c5c64'; x.fillRect(0, 0, 16, 1); x.fillRect(0, 0, 1, 16); }),
+  sand: base('#caa86b'),
+  grass: base('#3f7d3a'),
+  walk: base('#c4ba8a', x => { x.fillStyle = '#a39a6c'; x.fillRect(0, 0, 16, 1); x.fillRect(0, 0, 1, 16); x.fillRect(0, 8, 16, 1); x.fillRect(8, 0, 1, 16); })
+};
+const roofP = {};
+const roof = c => roofP[c] || (roofP[c] = base(c, x => {
+  x.fillStyle = sh(c, 28); x.fillRect(0, 0, 8, 1); x.fillRect(0, 0, 1, 8); x.fillRect(8, 8, 8, 1); x.fillRect(8, 8, 1, 8);
+  x.fillStyle = sh(c, -30); x.fillRect(0, 7, 8, 1); x.fillRect(7, 0, 1, 8); x.fillRect(8, 15, 8, 1); x.fillRect(15, 8, 1, 8);
+}));
+const carC = {};
+function carSpr(col) {
+  return carC[col] || (carC[col] = (() => {
+    const c = document.createElement('canvas'); c.width = 22; c.height = 12;
+    const x = c.getContext('2d'), p = (f, a, b, w, h) => { x.fillStyle = f; x.fillRect(a, b, w, h); };
+    p('#111', 1, 0, 20, 12); p(col, 2, 1, 18, 10); p(sh(col, 30), 15, 2, 4, 8); p(sh(col, -40), 4, 2, 9, 8);
+    p('#9fd3e6', 13, 2, 2, 8); p('#7fb0c4', 3, 2, 1, 8); p('#ffe36e', 20, 2, 2, 2); p('#ffe36e', 20, 8, 2, 2);
+    p('#c1121f', 0, 2, 1, 2); p('#c1121f', 0, 8, 1, 2); p('#000', 4, 0, 4, 1); p('#000', 4, 11, 4, 1); p('#000', 14, 0, 4, 1); p('#000', 14, 11, 4, 1);
+    return c;
+  })());
 }
-
-function setSignupMode(enabled) {
- signupMode = enabled;
- recoveryMode = false;
- usernameInput.classList.toggle("hidden", !enabled);
- usernameInput.required = enabled;
- passwordInput.autocomplete = enabled ? "new-password" : "current-password";
- authSubmit.textContent = enabled ? "Create Account" : "Log In";
- document.getElementById("authDescription").textContent =
-  enabled ? "Create your Chat Lounge account." : "Welcome! Log in to your account.";
- document.getElementById("switchAuth").textContent =
-  enabled ? "Already have an account? Log in" : "Need an account? Sign up";
- document.getElementById("forgotPassword").classList.toggle("hidden", enabled);
- authStatus.textContent = "";
+function pp(o, fr) {
+  const c = document.createElement('canvas'); c.width = 18; c.height = 14;
+  const x = c.getContext('2d'), p = (f, a, b, w, h) => { x.fillStyle = f; x.fillRect(a, b, w, h); };
+  const s = [0, 1, 0, -1][fr], sk = o.sk, k = (col, a) => sh(col, a);
+  p('#000', 2 + s, 0, 7, 4); p('#111', 3 + s, 1, 5, 2); p('#000', 2 - s, 10, 7, 4); p('#111', 3 - s, 11, 5, 2);
+  p(o.pt, 3 + s, 2, 6, 3); p(o.pt, 3 - s, 9, 6, 3);
+  p('#000', 3, 2, 9, 10); p(o.sh, 4, 3, 7, 8); p(k(o.sh, 28), 4, 3, 7, 2); p(k(o.sh, -34), 4, 9, 7, 2); p('#3b2a1a', 4, 6, 1, 2);
+  p('#000', 10, 3, 6, 3); p(sk, 11, 4, 4, 1); p('#000', 10, 8, 6, 3); p(sk, 11, 9, 4, 1);
+  p('#000', 5, 4, 7, 6); p(sk, 6, 5, 5, 4); p(k(sk, -30), 11, 6, 1, 2); p(o.hr, 5, 4, 5, 6);
+  if (o.hat) { p(o.hat, 5, 4, 6, 6); p(k(o.hat, -35), 11, 5, 2, 4); }
+  if (o.mask) p(o.mask, 10, 5, 2, 4);
+  if (o.gl) p('#111', 11, 5, 1, 4);
+  return c;
 }
+const sprCache = {};
+function getSpr(key, o) { return sprCache[key] || (sprCache[key] = [0, 1, 2, 3].map(f => pp(o, f))); }
+const SK = ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#5a3a1a'];
+const HR = ['#111111', '#3b2a1a', '#a33a1a', '#c9a227', '#777777'];
+const RED_COL = '#e63946', BLUE_COL = '#3a86ff';
 
-document.getElementById("switchAuth").addEventListener("click", () => setSignupMode(!signupMode));
-
-document.getElementById("authForm").addEventListener("submit", async event => {
- event.preventDefault();
- authSubmit.disabled = true;
- try {
-  if (recoveryMode) {
-   const {error} = await db.auth.updateUser({password:passwordInput.value});
-   authStatus.textContent = error ? error.message : "Password updated! You can now log in.";
-   if (!error) {
-    recoveryMode = false;
-    await db.auth.signOut();
-    passwordInput.value = "";
-    passwordInput.placeholder = "Password";
-    setSignupMode(false);
-   }
-   return;
+// ---------- Web Audio SFX ----------
+let ac = null, muted = false;
+function initAudio() { if (!ac) try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} if (ac && ac.state === 'suspended') ac.resume(); }
+function sfx(type, pitch = 1) {
+  if (muted || !ac) return;
+  const now = ac.currentTime, o = ac.createOscillator(), gn = ac.createGain();
+  o.connect(gn); gn.connect(ac.destination);
+  if (type === 'shoot') {
+    o.type = 'triangle'; o.frequency.setValueAtTime(240 * pitch, now); o.frequency.exponentialRampToValueAtTime(65 * pitch, now + 0.065);
+    gn.gain.setValueAtTime(0.08, now); gn.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    o.start(now); o.stop(now + 0.075);
+  } else if (type === 'hit') {
+    o.type = 'sine'; o.frequency.setValueAtTime(920 * pitch, now); o.frequency.exponentialRampToValueAtTime(520, now + 0.045);
+    gn.gain.setValueAtTime(0.07, now); gn.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    o.start(now); o.stop(now + 0.055);
+  } else if (type === 'tag') {
+    o.type = 'square'; o.frequency.setValueAtTime(520, now); o.frequency.setValueAtTime(780, now + 0.05); o.frequency.setValueAtTime(1040, now + 0.1);
+    gn.gain.setValueAtTime(0.07, now); gn.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    o.start(now); o.stop(now + 0.23);
+  } else if (type === 'boom') {
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(140, now); o.frequency.exponentialRampToValueAtTime(34, now + 0.26);
+    gn.gain.setValueAtTime(0.14, now); gn.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    o.start(now); o.stop(now + 0.3);
+  } else if (type === 'chime') {
+    o.type = 'triangle'; o.frequency.setValueAtTime(440, now); o.frequency.setValueAtTime(554, now + 0.08); o.frequency.setValueAtTime(659, now + 0.16);
+    gn.gain.setValueAtTime(0.09, now); gn.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    o.start(now); o.stop(now + 0.4);
   }
+}
+function toggleMute() { muted = !muted; const b = document.getElementById('soundBtn'); if (b) b.textContent = 'SFX: ' + (muted ? 'OFF' : 'ON'); }
 
-  authStatus.textContent = signupMode ? "Creating your account..." : "Logging in...";
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
+// ---------- Weapons, Paints, Crates, Streaks, Modes, Maps ----------
+const GUNS = [
+  // Rifles
+  { id: 'starter', n: 'Starter Marker', cat: 'Rifle', rar: 'Common', cost: 0, dmg: 22, cd: 0.19, mag: 24, rl: 1.2, k: 1, sp: 0.04, v: 780, t: 0.85, spd: 1.0, zoom: 1.0, rects: [[4,-2,9,4,'#5a5a5a'],[11,-2,13,3,'#333']] },
+  { id: 'carbine', n: 'Splash Carbine', cat: 'Rifle', rar: 'Common', cost: 250, dmg: 26, cd: 0.16, mag: 26, rl: 1.25, k: 1, sp: 0.025, v: 860, t: 0.9, spd: 0.99, zoom: 1.0, rects: [[4,-3,9,5,'#4f5d75'],[11,-2,14,4,'#222']] },
+  { id: 'viper', n: 'Viper AR-9', cat: 'Rifle', rar: 'Rare', cost: 850, dmg: 24, cd: 0.115, mag: 32, rl: 1.35, k: 1, sp: 0.045, v: 880, t: 0.9, spd: 0.98, zoom: 1.0, rects: [[4,-3,10,5,'#2a3d45'],[12,-2,15,3,'#1a1a1a'],[8,2,3,4,'#111']] },
+  { id: 'burst', n: 'Pulse Burst', cat: 'Rifle', rar: 'Epic', cost: 1600, dmg: 23, cd: 0.36, burst: 3, mag: 30, rl: 1.3, k: 1, sp: 0.015, v: 980, t: 0.95, spd: 1.0, zoom: 0.96, rects: [[3,-3,11,5,'#3d405b'],[13,-1,15,3,'#222']] },
+  { id: 'spectre', n: 'Spectre Elite', cat: 'Rifle', rar: 'Legendary', cost: 3200, dmg: 34, cd: 0.125, mag: 36, rl: 1.2, k: 1, sp: 0.018, v: 1020, t: 1.0, spd: 0.98, zoom: 0.95, rects: [[3,-3,12,6,'#222228'],[13,-2,17,4,'#444'],[10,-4,5,2,'#111']] },
+  // SMGs
+  { id: 'zip', n: 'Zip Micro', cat: 'SMG', rar: 'Common', cost: 350, dmg: 14, cd: 0.08, mag: 34, rl: 1.1, k: 1, sp: 0.10, v: 740, t: 0.62, spd: 1.1, zoom: 1.04, rects: [[8,-3,10,5,'#333'],[11,2,3,5,'#111']] },
+  { id: 'dual', n: 'Dual Blasters', cat: 'SMG', rar: 'Rare', cost: 1200, dmg: 16, cd: 0.11, dual: 1, mag: 40, rl: 1.4, k: 1, sp: 0.08, v: 780, t: 0.65, spd: 1.08, zoom: 1.03, rects: [[9,-6,11,3,'#333'],[9,3,11,3,'#333']] },
+  { id: 'hornet', n: 'Hornet P-90', cat: 'SMG', rar: 'Epic', cost: 2400, dmg: 17, cd: 0.068, mag: 50, rl: 1.35, k: 1, sp: 0.09, v: 820, t: 0.68, spd: 1.08, zoom: 1.02, rects: [[6,-3,14,6,'#2f3e46'],[19,-1,4,2,'#111']] },
+  { id: 'vector', n: 'Neon Vector', cat: 'SMG', rar: 'Legendary', cost: 4500, dmg: 19, cd: 0.052, mag: 45, rl: 1.15, k: 1, sp: 0.075, v: 860, t: 0.7, spd: 1.12, zoom: 1.02, rects: [[7,-3,13,5,'#252a34'],[15,2,4,6,'#111']] },
+  // Shotguns
+  { id: 'pump', n: 'Pump Hopper', cat: 'Shotgun', rar: 'Common', cost: 400, dmg: 18, cd: 0.72, mag: 8, rl: 1.5, k: 6, sp: 0.28, v: 680, t: 0.36, spd: 0.96, zoom: 1.02, rects: [[3,-2,10,4,'#6b4423'],[11,-2,14,4,'#666']] },
+  { id: 'breach', n: 'Auto Breacher', cat: 'Shotgun', rar: 'Rare', cost: 1400, dmg: 16, cd: 0.36, mag: 10, rl: 1.55, k: 7, sp: 0.30, v: 700, t: 0.35, spd: 0.95, zoom: 1.0, rects: [[3,-3,11,6,'#3a3a3a'],[12,-2,15,4,'#555']] },
+  { id: 'trench', n: 'Trench Quad', cat: 'Shotgun', rar: 'Epic', cost: 2800, dmg: 17, cd: 0.55, mag: 12, rl: 1.6, k: 10, sp: 0.34, v: 720, t: 0.38, spd: 0.92, zoom: 1.0, rects: [[2,-4,11,7,'#5c3d2e'],[12,-3,16,6,'#444']] },
+  { id: 'dragon', n: 'Dragon Splat', cat: 'Shotgun', rar: 'Mythic', cost: 5500, dmg: 18, cd: 0.42, mag: 12, rl: 1.45, k: 8, sp: 0.26, v: 760, t: 0.42, spd: 0.98, zoom: 1.0, burn: 1, rects: [[2,-4,12,7,'#7a2020'],[13,-3,16,6,'#d97706']] },
+  // Snipers
+  { id: 'bolt', n: 'Longshot Bolt', cat: 'Sniper', rar: 'Rare', cost: 600, dmg: 85, cd: 0.95, mag: 6, rl: 1.55, k: 1, sp: 0, v: 1380, t: 1.15, spd: 0.92, zoom: 0.78, rects: [[2,-2,10,4,'#2f3e2f'],[11,-1,20,3,'#222'],[14,-4,7,3,'#111']] },
+  { id: 'rail', n: 'Silent Rail', cat: 'Sniper', rar: 'Epic', cost: 2000, dmg: 92, cd: 0.78, mag: 8, rl: 1.4, k: 1, sp: 0, v: 1550, t: 1.25, spd: 0.95, zoom: 0.74, pierce: 1, rects: [[2,-2,11,4,'#2a3a4a'],[12,-1,22,3,'#111'],[13,-4,8,3,'#4cc9f0']] },
+  { id: 'nova', n: 'Nova .50', cat: 'Sniper', rar: 'Legendary', cost: 4800, dmg: 125, cd: 1.05, mag: 5, rl: 1.65, k: 1, sp: 0, v: 1680, t: 1.35, spd: 0.88, zoom: 0.70, pierce: 1, aoe: 34, rects: [[1,-3,12,5,'#333'],[12,-2,24,4,'#181818'],[13,-5,9,3,'#ffd166']] },
+  // Heavy / Launchers
+  { id: 'lmg', n: 'Splatter LMG', cat: 'Heavy', rar: 'Rare', cost: 1500, dmg: 22, cd: 0.11, mag: 90, rl: 2.3, k: 1, sp: 0.095, v: 820, t: 0.85, spd: 0.84, zoom: 0.98, rects: [[3,-4,13,7,'#3c4a3c'],[15,-2,15,4,'#222'],[9,3,6,5,'#555']] },
+  { id: 'mini', n: 'Chroma Mini', cat: 'Heavy', rar: 'Legendary', cost: 3800, dmg: 18, cd: 0.055, spin: 1, mag: 150, rl: 2.4, k: 1, sp: 0.13, v: 880, t: 0.78, spd: 0.78, zoom: 0.96, rects: [[2,-5,12,10,'#333'],[13,-4,17,8,'#666']] },
+  { id: 'mortar', n: 'Balloon Mortar', cat: 'Launcher', rar: 'Epic', cost: 2200, dmg: 85, cd: 1.05, mag: 6, rl: 1.7, k: 1, sp: 0.02, v: 560, t: 0.85, spd: 0.9, zoom: 0.9, aoe: 86, arc: 1, rects: [[3,-4,16,8,'#556b2f'],[17,-5,4,10,'#222']] },
+  { id: 'bazooka', n: 'Paint Bazooka', cat: 'Launcher', rar: 'Legendary', cost: 6500, dmg: 120, cd: 1.45, mag: 3, rl: 1.9, k: 1, sp: 0, v: 620, t: 1.35, spd: 0.85, zoom: 0.88, aoe: 118, rects: [[1,-4,22,8,'#556b2f'],[22,-5,4,10,'#d62828']] },
+  { id: 'prism', n: 'Prism Beam', cat: 'Special', rar: 'Mythic', cost: 10000, dmg: 30, cd: 0.075, mag: 80, rl: 1.2, k: 1, sp: 0.02, v: 1180, t: 1.0, spd: 1.06, zoom: 0.92, rainbow: 1, rects: [[2,-4,14,7,'#222'],[14,-3,15,5,'#eee']] },
+  // Secondaries
+  { id: 'pistol', n: 'Sidearm Pop', cat: 'Secondary', rar: 'Common', cost: 0, dmg: 20, cd: 0.24, mag: 14, rl: 0.9, k: 1, sp: 0.03, v: 740, t: 0.65, spd: 1.12, zoom: 1.05, sec: 1, rects: [[9,-2,9,4,'#2a2a2a']] },
+  { id: 'sawed', n: 'Sawed-Off', cat: 'Secondary', rar: 'Rare', cost: 750, dmg: 16, cd: 0.65, mag: 4, rl: 1.1, k: 5, sp: 0.34, v: 660, t: 0.3, spd: 1.1, zoom: 1.05, sec: 1, rects: [[8,-2,9,5,'#6b4423'],[14,-2,6,4,'#555']] },
+  { id: 'flare', n: 'Flare Splat', cat: 'Secondary', rar: 'Epic', cost: 1800, dmg: 60, cd: 1.1, mag: 3, rl: 1.3, k: 1, sp: 0.02, v: 580, t: 0.85, spd: 1.1, zoom: 1.04, aoe: 66, burn: 1, sec: 1, rects: [[8,-3,10,6,'#e63946'],[17,-3,4,6,'#ffd166']] }
+];
+const gunById = id => GUNS.find(w => w.id === id) || GUNS[0];
 
-  if (signupMode) {
-   const username = usernameInput.value.trim();
-   if (username.length < 3 || username.length > 32) {
-    authStatus.textContent = "Your username must be 3–32 characters.";
-    return;
-   }
-   if (!/^[a-zA-Z0-9_]+$/.test(username)) {
-    authStatus.textContent = "Use only letters, numbers, and underscores.";
-    return;
-   }
-   const {data,error} = await db.auth.signUp({
-    email,password,
-    options:{
-     data:{username},
-     emailRedirectTo:window.location.origin + window.location.pathname
+const PAINTS = [
+  { id: 'slate', n: 'Classic Slate', rar: 'Common', col: '#6c757d', cost: 0 },
+  { id: 'cobalt', n: 'Cobalt Tide', rar: 'Common', col: '#2a9d8f', cost: 150 },
+  { id: 'amber', n: 'Solar Amber', rar: 'Common', col: '#ff9f1c', cost: 150 },
+  { id: 'crimson', n: 'Crimson Rush', rar: 'Common', col: '#c1121f', cost: 150 },
+  { id: 'mint', n: 'Toxic Mint', rar: 'Rare', col: '#2ec4b6', cost: 400 },
+  { id: 'bubble', n: 'Bubblegum', rar: 'Rare', col: '#ff5c8a', cost: 400 },
+  { id: 'lemon', n: 'Volt Lemon', rar: 'Rare', col: '#f4d35e', cost: 400 },
+  { id: 'tiger', n: 'Tiger Stripe', rar: 'Epic', col: '#e76f51', cost: 900, pat: 'stripe' },
+  { id: 'cyber', n: 'Cyber Cyan', rar: 'Epic', col: '#00f5d4', cost: 900, pat: 'glow' },
+  { id: 'grape', n: 'Grape Storm', rar: 'Epic', col: '#9b5de5', cost: 900, pat: 'glow' },
+  { id: 'magma', n: 'Magma Core', rar: 'Legendary', col: '#ff4800', cost: 2000, pat: 'glow' },
+  { id: 'galaxy', n: 'Galaxy Pulse', rar: 'Legendary', col: '#5a189a', cost: 2200, pat: 'shift', h0: 260, h1: 320 },
+  { id: 'gold', n: 'Gold Foil', rar: 'Legendary', col: '#ffd166', cost: 2500, pat: 'glow' },
+  { id: 'rainbow', n: 'Rainbow Prism', rar: 'Mythic', col: '#ff006e', cost: 6000, pat: 'rainbow' }
+];
+const paintById = id => PAINTS.find(p => p.id === id) || PAINTS[0];
+const getPaintCol = (p, t = 0) => p.pat === 'rainbow' ? hueHex(t * 200) : p.pat === 'shift' ? hueHex(p.h0 + (Math.sin(t * 3) * 0.5 + 0.5) * (p.h1 - p.h0)) : p.col;
+
+const CRATES = [
+  { id: 'std', n: 'Street Paint Case', cost: 300, desc: 'Common 58% · Rare 28% · Epic 10% · Leg 3.5% · Mythic 0.5%', w: { Common: 58, Rare: 28, Epic: 10, Legendary: 3.5, Mythic: 0.5 }, dupe: 90 },
+  { id: 'pro', n: 'Pro Splatter Case', cost: 900, desc: 'Rare 46% · Epic 35% · Leg 16% · Mythic 3%', w: { Rare: 46, Epic: 35, Legendary: 16, Mythic: 3 }, dupe: 280 },
+  { id: 'myth', n: 'Mythic Vault', cost: 2500, desc: 'Epic 35% · Leg 48% · Mythic 17%', w: { Epic: 35, Legendary: 48, Mythic: 17 }, dupe: 700 }
+];
+
+const STREAKS = [
+  { key: 'Digit3', k: 3, id: 'radar', n: 'Radar Pulse', desc: 'Reveals all enemies on minimap & edge arrows for 12s.' },
+  { key: 'Digit4', k: 6, id: 'turret', n: 'Paint Turret', desc: 'Deploys an auto-targeting sentry turret for 25s.' },
+  { key: 'Digit5', k: 10, id: 'air', n: 'Air Splat', desc: 'Calls 8 giant paint balloons raining on enemy spots.' },
+  { key: 'Digit6', k: 15, id: 'nuke', n: 'Mega Splash', desc: 'Floods the arena in paint & tags enemies across the map!' }
+];
+
+const MODES = [
+  { id: 'TDM', n: 'TDM', desc: 'Team Deathmatch (6v6 · First to 100 Tags)', cap: 100, team: 1 },
+  { id: 'FFA', n: 'FFA', desc: 'Free-For-All (12 Players · First to 40 Tags)', cap: 40, team: 0 },
+  { id: 'KC', n: 'Tag Confirm', desc: 'Collect dropped tags to score (+100 cr bonus)', cap: 60, team: 1 },
+  { id: 'TURF', n: 'Paint Turf', desc: 'Cover the arena in your team color + Tags!', cap: 9999, team: 1 }
+];
+
+// ---------- 4 Petty Larceny-Style Arena Maps ----------
+const AW = 2200, AH = 1500, GW = 88, GH = 60, CELL_G = 25, MAX_PLAYERS = 12;
+const MAPS = [
+  {
+    id: 'solis', n: 'Solis Court', bg: 'road', mid: 'grass',
+    build() {
+      const obs = [
+        { x: 960, y: 630, w: 280, h: 240, k: 'water', low: 1 },
+        { x: 520, y: 210, w: 220, h: 170, c: '#7a5c58', k: 'house', f: 2 },
+        { x: 1460, y: 210, w: 220, h: 170, c: '#6b705c', k: 'house', f: 2 },
+        { x: 520, y: 1120, w: 220, h: 170, c: '#8d6e63', k: 'house', f: 2 },
+        { x: 1460, y: 1120, w: 220, h: 170, c: '#7f5539', k: 'house', f: 2 },
+        { x: 260, y: 540, w: 80, h: 160, c: '#4a5568', k: 'tower', f: 2 },
+        { x: 260, y: 800, w: 80, h: 160, c: '#4a5568', k: 'tower', f: 2 },
+        { x: 1860, y: 540, w: 80, h: 160, c: '#4a5568', k: 'tower', f: 2 },
+        { x: 1860, y: 800, w: 80, h: 160, c: '#4a5568', k: 'tower', f: 2 },
+        { x: 980, y: 260, w: 240, h: 70, c: '#3d5a80', k: 'shop', f: 2 },
+        { x: 980, y: 1170, w: 240, h: 70, c: '#3d5a80', k: 'shop', f: 2 },
+        { x: 690, y: 630, w: 90, h: 240, c: '#5c677d', k: 'tower', f: 2 },
+        { x: 1420, y: 630, w: 90, h: 240, c: '#5c677d', k: 'tower', f: 2 }
+      ];
+      const cars = [
+        { x: 460, y: 560, a: 0, col: '#c1121f' }, { x: 460, y: 940, a: Math.PI, col: '#e9c46a' },
+        { x: 1740, y: 560, a: Math.PI, col: '#2a9d8f' }, { x: 1740, y: 940, a: 0, col: '#457b9d' },
+        { x: 1100, y: 470, a: 0, col: '#f4f1de' }, { x: 1100, y: 1030, a: Math.PI, col: '#6d597a' }
+      ];
+      const trees = [[380,260,20],[380,1240,20],[1820,260,20],[1820,1240,20],[880,500,14],[1320,500,14],[880,1000,14],[1320,1000,14],[1100,120,18],[1100,1380,18]];
+      const walkRects = [[820, 490, 560, 520]];
+      const grassRects = [[460,150,340,290],[1400,150,340,290],[460,1060,340,290],[1400,1060,340,290]];
+      return { obs, cars, trees, walkRects, grassRects };
     }
-   });
-   if (error) authStatus.textContent = error.message;
-   else if (data.session) await handleSession(data.session);
-   else authStatus.textContent = "Account created! Check your email and confirm your address before logging in.";
+  },
+  {
+    id: 'docks', n: 'Docks Yard', bg: 'conc', mid: 'road',
+    build() {
+      const obs = [
+        { x: 420, y: 200, w: 190, h: 72, c: '#c1121f', k: 'cont', f: 1 },
+        { x: 420, y: 1228, w: 190, h: 72, c: '#457b9d', k: 'cont', f: 1 },
+        { x: 1590, y: 200, w: 190, h: 72, c: '#2a9d8f', k: 'cont', f: 1 },
+        { x: 1590, y: 1228, w: 190, h: 72, c: '#e9c46a', k: 'cont', f: 1 },
+        { x: 340, y: 650, w: 72, h: 200, c: '#e76f51', k: 'cont', f: 1 },
+        { x: 1788, y: 650, w: 72, h: 200, c: '#6d597a', k: 'cont', f: 1 },
+        { x: 650, y: 460, w: 200, h: 74, c: '#2a9d8f', k: 'cont', f: 1 },
+        { x: 650, y: 966, w: 200, h: 74, c: '#c1121f', k: 'cont', f: 1 },
+        { x: 1350, y: 460, w: 200, h: 74, c: '#457b9d', k: 'cont', f: 1 },
+        { x: 1350, y: 966, w: 200, h: 74, c: '#e76f51', k: 'cont', f: 1 },
+        { x: 960, y: 680, w: 280, h: 140, c: '#495057', k: 'tower', f: 3, heli: 1 },
+        { x: 940, y: 260, w: 72, h: 180, c: '#6c757d', k: 'cont', f: 1 },
+        { x: 1188, y: 260, w: 72, h: 180, c: '#8d99ae', k: 'cont', f: 1 },
+        { x: 940, y: 1060, w: 72, h: 180, c: '#8d99ae', k: 'cont', f: 1 },
+        { x: 1188, y: 1060, w: 72, h: 180, c: '#6c757d', k: 'cont', f: 1 }
+      ];
+      const cars = [{ x: 1100, y: 130, a: 0, col: '#f4f1de' }, { x: 1100, y: 1370, a: Math.PI, col: '#457b9d' }];
+      return { obs, cars, trees: [], walkRects: [], grassRects: [], water: [{ x: 0, y: 0, w: AW, h: 70 }, { x: 0, y: AH - 70, w: AW, h: 70 }] };
+    }
+  },
+  {
+    id: 'desert', n: 'Desert Depot', bg: 'sand', mid: 'road',
+    build() {
+      const obs = [
+        { x: 350, y: 360, w: 180, h: 130, c: '#9c6644', k: 'house', f: 2 },
+        { x: 350, y: 1010, w: 180, h: 130, c: '#a68a64', k: 'house', f: 2 },
+        { x: 1670, y: 360, w: 180, h: 130, c: '#9c6644', k: 'house', f: 2 },
+        { x: 1670, y: 1010, w: 180, h: 130, c: '#a68a64', k: 'house', f: 2 },
+        { x: 760, y: 580, w: 110, h: 340, c: '#3d405b', k: 'tower', f: 2 },
+        { x: 1330, y: 580, w: 110, h: 340, c: '#3d405b', k: 'tower', f: 2 },
+        { x: 990, y: 210, w: 220, h: 140, c: '#5e548e', k: 'shop', f: 2 },
+        { x: 990, y: 1150, w: 220, h: 140, c: '#5e548e', k: 'shop', f: 2 },
+        { x: 1050, y: 700, w: 100, h: 100, c: '#22333b', k: 'tower', f: 4 }
+      ];
+      const cars = [
+        { x: 1100, y: 530, a: Math.PI / 2, col: '#2b2d33' }, { x: 1100, y: 970, a: -Math.PI / 2, col: '#2b2d33' },
+        { x: 600, y: 750, a: 0, col: '#c1121f' }, { x: 1600, y: 750, a: Math.PI, col: '#e9c46a' },
+        { x: 740, y: 270, a: 0.2, col: '#f4f1de' }, { x: 1460, y: 1230, a: Math.PI + 0.2, col: '#2a9d8f' }
+      ];
+      const roadStrip = { x: 0, y: 650, w: AW, h: 200 };
+      const trees = [[240,180,14],[1960,180,14],[240,1320,14],[1960,1320,14],[900,400,12],[1300,1100,12]];
+      return { obs, cars, trees, walkRects: [], grassRects: [], roadStrip };
+    }
+  },
+  {
+    id: 'mall', n: 'Plaza Mall', bg: 'walk', mid: 'road',
+    build() {
+      const obs = [
+        { x: 870, y: 540, w: 460, h: 420, c: '#8d99ae', k: 'tower', f: 3, heli: 1 },
+        { x: 350, y: 220, w: 280, h: 130, c: '#4a5568', k: 'shop', f: 2 },
+        { x: 1570, y: 220, w: 280, h: 130, c: '#4a5568', k: 'shop', f: 2 },
+        { x: 350, y: 1150, w: 280, h: 130, c: '#4a5568', k: 'shop', f: 2 },
+        { x: 1570, y: 1150, w: 280, h: 130, c: '#4a5568', k: 'shop', f: 2 },
+        { x: 330, y: 620, w: 120, h: 260, c: '#2f4858', k: 'shop', f: 1 },
+        { x: 1750, y: 620, w: 120, h: 260, c: '#2f4858', k: 'shop', f: 1 },
+        { x: 640, y: 690, w: 80, h: 120, k: 'water', low: 1 },
+        { x: 1480, y: 690, w: 80, h: 120, k: 'water', low: 1 }
+      ];
+      const cars = [
+        { x: 1100, y: 210, a: 0, col: '#c1121f' }, { x: 1100, y: 1290, a: Math.PI, col: '#2a9d8f' },
+        { x: 690, y: 450, a: 0, col: '#e9c46a' }, { x: 1510, y: 1050, a: Math.PI, col: '#457b9d' }
+      ];
+      const trees = [[550,510,16],[1650,510,16],[550,990,16],[1650,990,16],[800,260,15],[1400,260,15],[800,1240,15],[1400,1240,15]];
+      const grassRects = [[740,190,120,140],[1340,190,120,140],[740,1170,120,140],[1340,1170,120,140]];
+      return { obs, cars, trees, walkRects: [], grassRects };
+    }
+  }
+];
+
+// ---------- Persistent Player Profile ----------
+let SAVE = {
+  name: 'Player', credits: 450, xp: 0, lvl: 1,
+  ownedGuns: ['starter', 'pistol'], ownedPaints: ['slate'],
+  eqGun: 'starter', eqSec: 'pistol', eqPaint: 'slate',
+  totalTags: 0, totalWins: 0, bestStreak: 0, totalDeaths: 0,
+  bounties: []
+};
+function genBounties() {
+  return [
+    { id: 'b1', desc: 'Tag 12 enemies', type: 'tags', goal: 12, prog: 0, reward: 220, claimed: 0 },
+    { id: 'b2', desc: 'Get a 5 Tag Streak', type: 'streak', goal: 5, prog: 0, reward: 300, claimed: 0 },
+    { id: 'b3', desc: 'Confirm 4 Tags in Tag Confirm', type: 'obj', goal: 4, prog: 0, reward: 260, claimed: 0 }
+  ];
+}
+function loadSave() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('pha_arena_v1'));
+    if (raw) SAVE = { ...SAVE, ...raw };
+  } catch (e) {}
+  if (!SAVE.bounties || !SAVE.bounties.length) SAVE.bounties = genBounties();
+  if (!SAVE.ownedGuns.includes('starter')) SAVE.ownedGuns.push('starter');
+  if (!SAVE.ownedGuns.includes('pistol')) SAVE.ownedGuns.push('pistol');
+  if (!SAVE.ownedPaints.includes('slate')) SAVE.ownedPaints.push('slate');
+  document.getElementById('nameIn').value = SAVE.name;
+}
+function saveData() { try { localStorage.setItem('pha_arena_v1', JSON.stringify(SAVE)); } catch (e) {} }
+function addXP(amt) {
+  SAVE.xp += amt;
+  let need = SAVE.lvl * 150;
+  while (SAVE.xp >= need) {
+    SAVE.xp -= need; SAVE.lvl++;
+    const bonus = 150 + SAVE.lvl * 25;
+    SAVE.credits += bonus;
+    say(`LEVEL UP! Lv.${SAVE.lvl} (+${bonus} cr)`, '#ffd166', 4.5);
+    sfx('chime');
+    need = SAVE.lvl * 150;
+  }
+}
+function bumpBounty(type, n = 1) {
+  let ch = 0;
+  for (const b of SAVE.bounties) {
+    if (b.claimed || b.type !== type) continue;
+    if (type === 'streak') b.prog = Math.max(b.prog, n);
+    else b.prog = Math.min(b.goal, b.prog + n);
+    if (b.prog >= b.goal && !b.claimed) {
+      b.claimed = 1; SAVE.credits += b.reward;
+      say(`BOUNTY DONE: ${b.desc} (+${b.reward} cr)`, '#8f8', 4);
+      sfx('chime'); ch = 1;
+    }
+  }
+  if (ch) saveData();
+}
+
+// ---------- Persistent Paint Layer & Turf Grid ----------
+const splatCv = document.createElement('canvas'); splatCv.width = AW / 2; splatCv.height = AH / 2;
+const splatCtx = splatCv.getContext('2d');
+const turfGrid = new Uint8Array(GW * GH);
+let turfCounts = { 1: 0, 2: 0 };
+
+function clearPaint() {
+  splatCtx.clearRect(0, 0, splatCv.width, splatCv.height);
+  turfGrid.fill(0); turfCounts[1] = 0; turfCounts[2] = 0;
+}
+function splat(x, y, rad, col, team = 0, paintTurf = false) {
+  splatCtx.fillStyle = col;
+  const cx = x / 2, cy = y / 2, r = rad / 2;
+  splatCtx.beginPath(); splatCtx.arc(cx, cy, r, 0, TAU); splatCtx.fill();
+  const n = Math.min(7, Math.max(3, Math.floor(rad / 6)));
+  for (let i = 0; i < n; i++) {
+    const a = R(0, TAU), d = R(r * 0.65, r * 1.35);
+    splatCtx.beginPath(); splatCtx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, R(r * 0.22, r * 0.48), 0, TAU); splatCtx.fill();
+  }
+  if (paintTurf && team > 0) {
+    const gx0 = cl(Math.floor((x - rad) / CELL_G), 0, GW - 1), gx1 = cl(Math.floor((x + rad) / CELL_G), 0, GW - 1);
+    const gy0 = cl(Math.floor((y - rad) / CELL_G), 0, GH - 1), gy1 = cl(Math.floor((y + rad) / CELL_G), 0, GH - 1);
+    for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
+      const idx = gy * GW + gx, prev = turfGrid[idx];
+      if (prev !== team) {
+        if (prev) turfCounts[prev]--;
+        turfGrid[idx] = team; turfCounts[team]++;
+      }
+    }
+  }
+}
+
+// ---------- Game State ----------
+let started = false, shopOpen = false, tabOpen = false, shopTab = 'guns', gunCat = 'All';
+let curMapIdx = 0, curModeIdx = 0, curGeo = null, solidRects = [];
+let phase = 'lobby', phaseT = 30;
+let teamScore = { 1: 0, 2: 0 }, radarT = 0, nukeFlash = 0, shake = 0, hitMarkT = 0, hurtT = 0;
+let T0 = 0, DT = 0.016, mx = cv.width / 2, my = cv.height / 2, mouseDown = false, Z = 1.6;
+const cam = { x: AW / 2, y: AH / 2 };
+const key = {};
+let msgs = [], feed = [], bul = [], parts = [], tags = [], turrets = [], airDrops = [], floatTxt = [];
+let players = [], me = null;
+let myId = 'p_' + Math.random().toString(36).slice(2, 9);
+let mapChoices = [0, 1, 2], modeChoices = [0, 1, 2, 3], votes = { maps: {}, modes: {} }, myMapVote = -1, myModeVote = -1;
+let rollingCrate = false, lastCrateMsg = 'Spin a paint case to unlock rare weapon paints!', roundEndT = 0;
+
+function say(t, c = '#fff', l = 3.5) { msgs.push({ t, c, life: l }); if (msgs.length > 5) msgs.shift(); }
+function addFeed(t, c = '#fff') { feed.push({ t, c, life: 6 }); if (feed.length > 5) feed.shift(); }
+
+// ---------- Map Load & Collisions ----------
+function loadMap(idx) {
+  curMapIdx = idx % MAPS.length;
+  curGeo = MAPS[curMapIdx].build();
+  solidRects = curGeo.obs.map(o => ({ ...o }));
+  for (const c of curGeo.cars) {
+    const hz = Math.abs(Math.cos(c.a)) > 0.7;
+    solidRects.push({ x: c.x - (hz ? 22 : 12), y: c.y - (hz ? 12 : 22), w: hz ? 44 : 24, h: hz ? 24 : 44, isCar: 1 });
+  }
+  clearPaint();
+}
+function hitObs(o, rad, forBullets = false) {
+  let hit = null;
+  for (const b of solidRects) {
+    if (forBullets && b.low) continue;
+    const nx = cl(o.x, b.x, b.x + b.w), ny = cl(o.y, b.y, b.y + b.h);
+    let dx = o.x - nx, dy = o.y - ny, d = Math.hypot(dx, dy);
+    if (d < rad) {
+      if (d < 0.001) { dx = 1; dy = 0; d = 1; }
+      dx /= d; dy /= d; o.x = nx + dx * rad; o.y = ny + dy * rad;
+      hit = { x: dx, y: dy };
+    }
+  }
+  o.x = cl(o.x, 22, AW - 22); o.y = cl(o.y, 22, AH - 22);
+  return hit;
+}
+function pointInObs(x, y, forBullets = false) {
+  if (x < 10 || x > AW - 10 || y < 10 || y > AH - 10) return true;
+  for (const b of solidRects) {
+    if (forBullets && b.low) continue;
+    if (x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h) return true;
+  }
+  return false;
+}
+function los(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+  const steps = Math.max(2, Math.ceil(d / 28));
+  for (let i = 1; i < steps; i++) {
+    if (pointInObs(a.x + dx * (i / steps), a.y + dy * (i / steps), true)) return false;
+  }
+  return true;
+}
+function pickSpawn(team) {
+  const m = MODES[curModeIdx];
+  for (let tries = 0; tries < 25; tries++) {
+    let x, y;
+    if (m.team && team === 1) { x = R(60, 220); y = R(180, AH - 180); }
+    else if (m.team && team === 2) { x = R(AW - 220, AW - 60); y = R(180, AH - 180); }
+    else { x = R(110, AW - 110); y = R(110, AH - 110); }
+    const p = { x, y };
+    hitObs(p, 16);
+    if (!pointInObs(p.x, p.y, false)) return p;
+  }
+  return { x: AW / 2, y: 120 };
+}
+
+// ---------- Entities & Players (Real Players Only) ----------
+function mkPlayer(opts) {
+  const team = opts.team || 1;
+  const g1 = gunById(opts.gun || 'starter'), g2 = gunById(opts.sec || 'pistol');
+  const sp = pickSpawn(team);
+  return {
+    id: opts.id, name: opts.name || 'Player', isRemote: !!opts.isRemote,
+    team, x: sp.x, y: sp.y, tx: sp.x, ty: sp.y, a: team === 1 ? 0 : Math.PI, ta: 0,
+    hp: 100, dead: 0, inv: 2, cd: 0, slot: 0,
+    gun: g1.id, sec: g2.id, paint: opts.paint || 'slate',
+    ammo: [g1.mag, g2.mag], rlT: 0, burstLeft: 0, burstT: 0, spinT: 0,
+    dashCd: 0, dashT: 0, dashVx: 0, dashVy: 0, grenCd: 0,
+    tags: 0, deaths: 0, score: 0, streak: 0, bestStreak: 0,
+    burnT: 0, burnTick: 0, burnBy: null,
+    streaksReady: { radar: 0, turret: 0, air: 0, nuke: 0 },
+    lastSeen: performance.now(),
+    sk: opts.sk || SK[Math.floor(R(0, SK.length))],
+    hr: opts.hr || HR[Math.floor(R(0, HR.length))],
+    gl: opts.gl !== undefined ? opts.gl : Math.random() < 0.4,
+    hat: opts.hat !== undefined ? opts.hat : Math.random() < 0.35
+  };
+}
+function curGun(p) { return gunById(p.slot === 0 ? p.gun : p.sec); }
+function teamColor(p) {
+  if (MODES[curModeIdx].team) return p.team === 1 ? RED_COL : BLUE_COL;
+  return getPaintCol(paintById(p.paint), T0);
+}
+function bulletColor(p, w) {
+  if (w.rainbow) return hueHex(T0 * 240 + Math.random() * 40);
+  const pt = paintById(p.paint);
+  if (MODES[curModeIdx].team) return p.team === 1 ? (pt.pat === 'rainbow' ? hueHex(T0 * 200) : '#ff4d5a') : (pt.pat === 'rainbow' ? hueHex(T0 * 200) : '#4d96ff');
+  return getPaintCol(pt, T0);
+}
+function pSprite(p) {
+  const m = MODES[curModeIdx];
+  const shirt = m.team ? (p.team === 1 ? RED_COL : BLUE_COL) : paintById(p.paint).col;
+  const key = `${shirt}_${p.sk}_${p.hr}_${p.gl ? 1 : 0}_${p.hat ? 1 : 0}`;
+  return getSpr(key, { sh: shirt, pt: m.team ? (p.team === 1 ? '#541212' : '#14213d') : '#2b2d33', sk: p.sk, hr: p.hr, hat: p.hat ? sh(shirt, -20) : 0, mask: '#111', gl: p.gl });
+}
+
+function switchMyTeam(t) {
+  if (!me || !MODES[curModeIdx].team || phase !== 'lobby') return;
+  me.team = t;
+  const sp = pickSpawn(t); me.x = sp.x; me.y = sp.y;
+  netSend('state', packMyState());
+  renderLobbyBar();
+  say(`Switched to ${t === 1 ? 'RED' : 'BLUE'} team`, t === 1 ? '#ff4d5a' : '#4d96ff', 2);
+}
+
+function balanceTeams() {
+  if (!MODES[curModeIdx].team) return;
+  const sorted = [...players].sort((a, b) => a.id.localeCompare(b.id));
+  sorted.forEach((p, idx) => { p.team = (idx % 2 === 0) ? 1 : 2; });
+}
+
+function resetPlayerForRound(p) {
+  const sp = pickSpawn(p.team);
+  p.x = p.tx = sp.x; p.y = p.ty = sp.y;
+  p.hp = 100; p.dead = 0; p.inv = 2.0; p.rlT = 0; p.burstLeft = 0; p.burnT = 0;
+  p.tags = 0; p.deaths = 0; p.score = 0; p.streak = 0;
+  p.ammo = [gunById(p.gun).mag, gunById(p.sec).mag];
+  p.streaksReady = { radar: 0, turret: 0, air: 0, nuke: 0 };
+  p.grenCd = 0; p.dashCd = 0;
+}
+
+// ---------- Lobby / Round Lifecycle ----------
+function rollChoices() {
+  const mIdx = [0, 1, 2, 3].filter(i => i !== curMapIdx);
+  mapChoices = [curMapIdx, ...mIdx.sort(() => Math.random() - 0.5).slice(0, 2)].slice(0, 3);
+  modeChoices = [0, 1, 2, 3];
+  votes = { maps: {}, modes: {} }; myMapVote = -1; myModeVote = -1;
+}
+function startLobby(showSummary = false) {
+  phase = 'lobby'; phaseT = 30;
+  bul = []; tags = []; turrets = []; airDrops = [];
+  if (showSummary) {
+    const sorted = [...players].sort((a, b) => b.score - a.score || b.tags - a.tags);
+    const mvp = sorted[0];
+    const mode = MODES[curModeIdx];
+    let winTxt = 'ROUND OVER', winCol = '#ffd166', bonus = 100;
+    if (players.length < 2) {
+      winTxt = 'ROUND COMPLETE'; bonus = 50;
+    } else if (mode.team) {
+      const s1 = teamScore[1], s2 = teamScore[2];
+      const winT = s1 > s2 ? 1 : s2 > s1 ? 2 : 0;
+      if (winT === 0) { winTxt = 'DRAW GAME'; bonus = 120; }
+      else if (winT === me.team) { winTxt = 'VICTORY!'; winCol = '#8f8'; bonus = 200; SAVE.totalWins++; }
+      else { winTxt = 'DEFEAT'; winCol = '#f55'; bonus = 80; }
+    } else {
+      if (mvp && mvp.id === me.id) { winTxt = '1ST PLACE!'; winCol = '#8f8'; bonus = 300; SAVE.totalWins++; }
+      else { winTxt = `#${sorted.findIndex(p => p.id === me.id) + 1} FINISH`; bonus = 100; }
+    }
+    const mvpBonus = (players.length >= 2 && mvp && mvp.id === me.id) ? 250 : 0;
+    const totalCred = bonus + mvpBonus;
+    SAVE.credits += totalCred; addXP(players.length >= 2 ? (120 + (mvpBonus ? 100 : 0)) : 40); saveData();
+    const re = document.getElementById('roundEnd');
+    re.innerHTML = `<h2 style="color:${winCol}">${winTxt}</h2>
+      <div style="color:#ccc;font-size:13px;margin-top:4px">${mode.n} · ${MAPS[curMapIdx].n}</div>
+      <div class="stats">
+        <div><small style="color:#888">MVP</small><br><b style="color:#ffd166">${mvp ? esc(mvp.name) : '-'}</b></div>
+        <div><small style="color:#888">YOUR TAGS</small><br><b>${me.tags}</b> / ${me.deaths}D</div>
+        <div><small style="color:#888">CREDITS EARNED</small><br><b style="color:#8f8">+${totalCred} cr</b></div>
+        <div><small style="color:#888">BEST STREAK</small><br><b style="color:#ff9f1c">🔥 ${me.bestStreak}</b></div>
+      </div>
+      <button class="btn sm" onclick="document.getElementById('roundEnd').hidden=true">Vote Next Map</button>`;
+    re.hidden = false; roundEndT = 8;
+    sfx('chime');
+  }
+  rollChoices();
+  for (const p of players) { p.hp = 100; p.dead = 0; }
+  renderLobbyBar();
+  document.getElementById('lobbyBar').hidden = false;
+}
+function startMatch() {
+  document.getElementById('roundEnd').hidden = true;
+  document.getElementById('lobbyBar').hidden = true;
+  let bestM = mapChoices[0], bmV = -1;
+  for (const m of mapChoices) { const c = Object.values(votes.maps).filter(v => v === m).length; if (c > bmV) { bmV = c; bestM = m; } }
+  let bestMo = curModeIdx, boV = -1;
+  for (const mo of modeChoices) { const c = Object.values(votes.modes).filter(v => v === mo).length; if (c > boV) { boV = c; bestMo = mo; } }
+  curModeIdx = bestMo;
+  loadMap(bestM);
+  phase = 'match'; phaseT = 300;
+  teamScore = { 1: 0, 2: 0 }; radarT = 0; bul = []; tags = []; turrets = []; airDrops = [];
+  if (players.length >= 2) balanceTeams();
+  for (const p of players) resetPlayerForRound(p);
+  say(`${MODES[curModeIdx].n.toUpperCase()} ON ${MAPS[curMapIdx].n.toUpperCase()}!`, '#ffd166', 4);
+  sfx('chime');
+  netSend('round_sync', { phase, phaseT, curMapIdx, curModeIdx, teamScore, teams: Object.fromEntries(players.map(p => [p.id, p.team])) });
+}
+function skipLobby() {
+  if (phase !== 'lobby') return;
+  if (!isHost()) { say('Only the room host can skip lobby', '#f88'); return; }
+  startMatch();
+}
+function voteMap(i) {
+  myMapVote = i; votes.maps[myId] = i;
+  netSend('vote', { kind: 'map', val: i });
+  renderLobbyBar();
+}
+function voteMode(i) {
+  myModeVote = i; votes.modes[myId] = i;
+  netSend('vote', { kind: 'mode', val: i });
+  renderLobbyBar();
+}
+function renderLobbyBar() {
+  const isTeam = MODES[curModeIdx].team;
+  document.getElementById('lobHead').textContent = players.length < 2
+    ? 'LOBBY · WAITING FOR PLAYERS (OR VOTE & START)'
+    : 'LOBBY · VOTE NEXT MAP & MODE';
+  const rBtn = document.getElementById('teamRedBtn'), bBtn = document.getElementById('teamBluBtn');
+  rBtn.hidden = !isTeam; bBtn.hidden = !isTeam;
+  if (me && isTeam) {
+    rBtn.className = 'btn sm ' + (me.team === 1 ? 'red' : 'alt');
+    bBtn.className = 'btn sm ' + (me.team === 2 ? 'blu' : 'alt');
+  }
+  const mv = document.getElementById('mapVotes'), mdv = document.getElementById('modeVotes');
+  mv.innerHTML = '<span style="color:#888;font-weight:700">MAP:</span>' + mapChoices.map(i => {
+    const c = Object.values(votes.maps).filter(v => v === i).length;
+    return `<button class="vbtn ${myMapVote === i ? 'on' : ''}" onclick="voteMap(${i})">${MAPS[i].n} <span class="vc">${c}</span></button>`;
+  }).join('');
+  mdv.innerHTML = '<span style="color:#888;font-weight:700">MODE:</span>' + modeChoices.map(i => {
+    const c = Object.values(votes.modes).filter(v => v === i).length;
+    return `<button class="vbtn ${myModeVote === i ? 'on' : ''}" onclick="voteMode(${i})">${MODES[i].n} <span class="vc">${c}</span></button>`;
+  }).join('');
+  document.getElementById('skipBtn').hidden = !isHost();
+}
+
+// ---------- Shooting, Damage, Streaks ----------
+function spawnProj(p, w, ang, ox = 0, oy = 0, isGren = false) {
+  const col = bulletColor(p, w);
+  const bx = p.x + Math.cos(p.a) * 18 + ox, by = p.y + Math.sin(p.a) * 18 + oy;
+  bul.push({
+    x: bx, y: by, sx: bx, sy: by,
+    vx: Math.cos(ang) * w.v, vy: Math.sin(ang) * w.v,
+    t: w.t, maxT: w.t, own: p.id, team: p.team, dmg: w.dmg, col,
+    aoe: w.aoe || 0, arc: !!(w.arc || isGren), pierce: w.pierce ? 1 : 0, burn: !!w.burn,
+    hitIds: w.pierce ? new Set() : null, r: isGren ? 7 : w.aoe ? 6 : 4, gren: isGren
+  });
+}
+function fireGun(p, fromNet = false) {
+  const w = curGun(p);
+  if (p.dead > 0 || p.rlT > 0 || p.cd > 0) return;
+  if (!fromNet && p.ammo[p.slot] <= 0) { startReload(p); return; }
+  const spinMod = w.spin ? cl(1.8 - p.spinT * 0.7, 0.75, 1.8) : 1;
+  p.cd = w.cd * spinMod;
+  if (!fromNet) p.ammo[p.slot]--;
+  const shoot = () => {
+    const pxs = -Math.sin(p.a) * 6, pys = Math.cos(p.a) * 6;
+    if (w.dual) {
+      spawnProj(p, w, p.a + R(-w.sp, w.sp), pxs, pys);
+      spawnProj(p, w, p.a + R(-w.sp, w.sp), -pxs, -pys);
+    } else {
+      for (let i = 0; i < w.k; i++) spawnProj(p, w, p.a + R(-w.sp, w.sp));
+    }
+  };
+  shoot();
+  if (w.burst) { p.burstLeft = w.burst - 1; p.burstT = 0.055; }
+  if (p.id === me.id) sfx('shoot', w.cat === 'Sniper' ? 0.55 : w.cat === 'Shotgun' ? 0.7 : w.cat === 'SMG' ? 1.25 : 1);
+  if (!fromNet && p.ammo[p.slot] <= 0 && !w.burst) startReload(p);
+  if (!fromNet && p.id === me.id) netSend('fire', { a: p.a, slot: p.slot });
+}
+function throwGrenade(p, fromNet = false) {
+  if (p.dead > 0 || (!fromNet && p.grenCd > 0)) return;
+  if (!fromNet) p.grenCd = 7;
+  const dist = p.id === me.id ? cl(Math.hypot((mx - cv.width / 2) / Z + cam.x - p.x, (my - cv.height / 2) / Z + cam.y - p.y), 90, 420) : 260;
+  const v = dist / 0.62;
+  spawnProj(p, { dmg: 85, v, t: 0.62, aoe: 98, arc: 1, burn: 0 }, p.a, 0, 0, true);
+  if (p.id === me.id) sfx('shoot', 0.45);
+  if (!fromNet && p.id === me.id) netSend('gren', { a: p.a, v });
+}
+function startReload(p) {
+  const w = curGun(p);
+  if (p.rlT > 0 || p.ammo[p.slot] >= w.mag) return;
+  p.rlT = w.rl;
+}
+function explode(b) {
+  splat(b.x, b.y, b.aoe * 0.9, b.col, b.team, phase === 'match' && MODES[curModeIdx].id === 'TURF');
+  if (D(b, cam) < 700) { sfx('boom'); shake = Math.max(shake, b.gren ? 5 : 7); }
+  for (let i = 0; i < 18; i++) {
+    const a = R(0, TAU), sp = R(60, 260);
+    parts.push({ x: b.x, y: b.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: R(0.25, 0.55), col: b.col, sz: R(3, 7) });
+  }
+  if (b.own === me.id) {
+    for (const o of players) {
+      if (o.dead > 0 || o.inv > 0 || o.id === b.own) continue;
+      if (MODES[curModeIdx].team && o.team === b.team) continue;
+      const d = D(o, b);
+      if (d < b.aoe) {
+        const dmg = Math.round(b.dmg * (1 - d / (b.aoe * 1.25)));
+        if (dmg > 0) applyDamage(o, b.own, dmg, b.col, b.burn);
+      }
+    }
+  }
+}
+function applyDamage(target, attackerId, dmg, col, burn = false, fromNet = false) {
+  if (phase !== 'match' || target.dead > 0 || target.inv > 0) return;
+  target.hp -= dmg;
+  if (burn) { target.burnT = 1.6; target.burnTick = 0.45; target.burnBy = attackerId; }
+  const atk = players.find(p => p.id === attackerId);
+  if (attackerId === me.id) { hitMarkT = 0.13; sfx('hit', target.hp <= 0 ? 1.4 : 1); }
+  if (target.id === me.id) hurtT = 0.25;
+  floatTxt.push({ x: target.x + R(-10, 10), y: target.y - 16, vy: -38, t: 0.55, txt: '-' + dmg, col: attackerId === me.id ? '#ffd166' : '#ff6b6b' });
+  for (let i = 0; i < 4; i++) parts.push({ x: target.x, y: target.y, vx: R(-100, 100), vy: R(-100, 100), t: 0.3, col, sz: 4 });
+  if (!fromNet && attackerId === me.id && target.isRemote) {
+    netSend('hit', { tid: target.id, dmg, col, burn });
+  }
+  if (target.hp <= 0) handleTag(target, atk, col, fromNet && target.id !== me.id);
+}
+function handleTag(victim, killer, col, fromNet = false) {
+  if (victim.dead > 0) return;
+  victim.dead = 2.6; victim.deaths++; victim.streak = 0; victim.burnT = 0;
+  splat(victim.x, victim.y, 44, col, killer ? killer.team : 0, MODES[curModeIdx].id === 'TURF');
+  for (let i = 0; i < 16; i++) {
+    const a = R(0, TAU), sp = R(60, 210);
+    parts.push({ x: victim.x, y: victim.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: R(0.35, 0.7), col, sz: R(4, 7) });
+  }
+  if (victim.id === me.id) { SAVE.totalDeaths++; saveData(); }
+  const mode = MODES[curModeIdx];
+  if (mode.id === 'KC') {
+    tags.push({ id: victim.id + '_' + Math.floor(T0 * 10), x: victim.x, y: victim.y, team: victim.team, life: 16 });
+  }
+  if (killer) {
+    killer.tags++; killer.streak++; killer.bestStreak = Math.max(killer.bestStreak, killer.streak);
+    const pts = mode.id === 'KC' ? 50 : 100;
+    killer.score += pts;
+    if ((mode.id === 'TDM' || mode.id === 'FFA') && mode.team) teamScore[killer.team]++;
+    for (const st of STREAKS) {
+      if (killer.streak === st.k) {
+        killer.streaksReady[st.id] = (killer.streaksReady[st.id] || 0) + 1;
+        if (killer.id === me.id) { say(`STREAK ${st.k}! [${st.key.slice(-1)}] ${st.n} READY`, '#ffd166', 4); sfx('chime'); }
+      }
+    }
+    if (killer.id === me.id) {
+      const bonus = killer.streak >= 3 ? 15 : 0;
+      SAVE.credits += 25 + bonus; SAVE.totalTags++;
+      SAVE.bestStreak = Math.max(SAVE.bestStreak, killer.streak);
+      addXP(22 + bonus); bumpBounty('tags', 1); bumpBounty('streak', killer.streak); saveData();
+      sfx('tag'); say(`TAGGED ${victim.name} +${25 + bonus} cr`, '#8f8', 2.2);
+    }
+    addFeed(`${killer.name} tagged ${victim.name}` + (killer.streak >= 3 ? ` (${killer.streak}x)` : ''), teamColor(killer));
+    if (!fromNet && (killer.id === me.id || victim.id === me.id)) {
+      netSend('killed', { vid: victim.id, kid: killer.id, col });
+    }
+  }
+  if (phase === 'match' && isHost()) {
+    if (mode.id === 'TDM' && (teamScore[1] >= mode.cap || teamScore[2] >= mode.cap)) startLobby(true);
+    if (mode.id === 'FFA' && killer && killer.tags >= mode.cap) startLobby(true);
+    if (mode.id === 'KC' && (teamScore[1] >= mode.cap || teamScore[2] >= mode.cap)) startLobby(true);
+  }
+}
+
+function useStreak(id) {
+  if (phase !== 'match' || me.dead > 0 || !me.streaksReady[id]) return;
+  me.streaksReady[id]--;
+  const col = teamColor(me);
+  if (id === 'radar') {
+    radarT = 12; say('RADAR PULSE ACTIVE (12s)', '#4cc9f0', 3); sfx('chime');
+  } else if (id === 'turret') {
+    turrets.push({ x: me.x + Math.cos(me.a) * 28, y: me.y + Math.sin(me.a) * 28, a: me.a, team: me.team, own: me.id, col, life: 25, cd: 0.2, hp: 110 });
+    say('PAINT TURRET DEPLOYED!', '#ffd166', 3); sfx('chime');
+    netSend('streak', { id, x: me.x, y: me.y, a: me.a, col });
+  } else if (id === 'air') {
+    say('AIR SPLAT INCOMING!', '#ff9f1c', 3); sfx('chime');
+    const foes = players.filter(o => o.dead <= 0 && o.id !== me.id && (!MODES[curModeIdx].team || o.team !== me.team));
+    const drops = [];
+    for (let i = 0; i < 8; i++) {
+      const tg = foes.length ? pick(foes) : { x: R(200, AW - 200), y: R(200, AH - 200) };
+      const dp = { x: cl(tg.x + R(-110, 110), 100, AW - 100), y: cl(tg.y + R(-110, 110), 100, AH - 100), t: 0.7 + i * 0.26, col, own: me.id, team: me.team };
+      airDrops.push(dp); drops.push({ x: dp.x, y: dp.y, t: dp.t });
+    }
+    netSend('streak', { id, drops, col });
+  } else if (id === 'nuke') {
+    say('MEGA SPLASH DETONATED!!', '#ff4d6d', 4);
+    nukeFlash = 0.75; shake = 18; sfx('boom');
+    for (let i = 0; i < 36; i++) splat(R(60, AW - 60), R(60, AH - 60), R(90, 160), col, me.team, MODES[curModeIdx].id === 'TURF');
+    for (const o of players) {
+      if (o.dead > 0 || o.id === me.id || (MODES[curModeIdx].team && o.team === me.team)) continue;
+      applyDamage(o, me.id, 130, col, false);
+    }
+    netSend('streak', { id, col });
+  }
+}
+
+// ---------- Online Networking (Supabase Realtime WebSocket + Multi-Tab BC) ----------
+const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('pha_arena_v1') : null;
+let ws = null, wsRef = 1, wsHb = null, wsTopic = '', netState = 'idle'; // idle | connecting | online | error
+let curNetRoom = 'public';
+
+function isHost() {
+  const ids = players.map(p => p.id).sort();
+  return !ids.length || ids[0] === me.id;
+}
+function packMyState() {
+  return {
+    name: me.name, x: me.x, y: me.y, a: me.a, team: me.team, hp: me.hp, dead: me.dead,
+    gun: me.gun, sec: me.sec, slot: me.slot, paint: me.paint,
+    tags: me.tags, deaths: me.deaths, score: me.score, streak: me.streak,
+    sk: me.sk, hr: me.hr, gl: me.gl, hat: me.hat
+  };
+}
+function netSend(ev, payload) {
+  if (!me) return;
+  const msg = { ev, from: me.id, payload, ts: Date.now() };
+  if (bc) try { bc.postMessage(msg); } catch (e) {}
+  if (ws && ws.readyState === 1 && netState === 'online') {
+    try { ws.send(JSON.stringify({ topic: wsTopic, event: 'broadcast', payload: { type: 'broadcast', event: ev, payload: msg }, ref: String(wsRef++) })); } catch (e) {}
+  }
+}
+function handleNet(msg) {
+  if (!me || !msg || !msg.from || msg.from === me.id) return;
+  const d = msg.payload || {};
+  let rem = players.find(p => p.id === msg.from);
+  if (msg.ev === 'state') {
+    if (!rem) {
+      if (players.length >= MAX_PLAYERS) return;
+      rem = mkPlayer({ id: msg.from, name: d.name || 'Player', isRemote: 1, team: d.team || 1, gun: d.gun, sec: d.sec, paint: d.paint, sk: d.sk, hr: d.hr, gl: d.gl, hat: d.hat });
+      rem.x = rem.tx = d.x; rem.y = rem.ty = d.y; rem.a = rem.ta = d.a || 0;
+      players.push(rem);
+      say(`${rem.name} joined!`, '#4cc9f0', 2.8);
+      if (phase === 'lobby') renderLobbyBar();
+      // Immediately share our state and sync room if we are host
+      netSend('state', packMyState());
+      if (isHost()) {
+        netSend('round_sync', { phase, phaseT, curMapIdx, curModeIdx, teamScore, teams: Object.fromEntries(players.map(p => [p.id, p.team])) });
+      }
+    }
+    rem.lastSeen = performance.now();
+    rem.name = d.name || rem.name; rem.tx = d.x; rem.ty = d.y; rem.ta = d.a;
+    rem.team = d.team; rem.hp = d.hp; rem.dead = d.dead; rem.gun = d.gun; rem.sec = d.sec;
+    rem.slot = d.slot; rem.paint = d.paint; rem.tags = d.tags; rem.deaths = d.deaths; rem.score = d.score; rem.streak = d.streak;
+  } else if (msg.ev === 'fire' && rem) {
+    rem.slot = d.slot; rem.a = d.a; fireGun(rem, true);
+  } else if (msg.ev === 'gren' && rem) {
+    rem.a = d.a; spawnProj(rem, { dmg: 85, v: d.v, t: 0.62, aoe: 98, arc: 1 }, d.a, 0, 0, true);
+  } else if (msg.ev === 'hit' && d.tid === me.id) {
+    applyDamage(me, msg.from, d.dmg, d.col, d.burn, true);
+  } else if (msg.ev === 'killed') {
+    const v = players.find(p => p.id === d.vid), k = players.find(p => p.id === d.kid);
+    if (v && v.dead <= 0) handleTag(v, k, d.col, true);
+  } else if (msg.ev === 'tag_pick') {
+    const idx = tags.findIndex(t => t.id === d.tid);
+    if (idx >= 0) tags.splice(idx, 1);
+    if (d.confirm && d.team) teamScore[d.team]++;
+  } else if (msg.ev === 'vote') {
+    if (d.kind === 'map') votes.maps[msg.from] = d.val;
+    else votes.modes[msg.from] = d.val;
+    if (phase === 'lobby') renderLobbyBar();
+  } else if (msg.ev === 'round_sync' && !isHost()) {
+    if (d.curMapIdx !== curMapIdx) loadMap(d.curMapIdx);
+    curModeIdx = d.curModeIdx;
+    if (d.teams && d.teams[me.id] && d.phase === 'match') me.team = d.teams[me.id];
+    if (d.phase !== phase) {
+      phase = d.phase;
+      document.getElementById('lobbyBar').hidden = phase !== 'lobby';
+      if (phase === 'lobby') { rollChoices(); renderLobbyBar(); }
+      else { document.getElementById('roundEnd').hidden = true; resetPlayerForRound(me); }
+    }
+    phaseT = d.phaseT;
+    if (d.teamScore && (MODES[curModeIdx].id === 'TURF' || !isHost())) teamScore = { ...d.teamScore };
+  } else if (msg.ev === 'streak' && rem) {
+    if (d.id === 'turret') turrets.push({ x: d.x, y: d.y, a: d.a, team: rem.team, own: rem.id, col: d.col, life: 25, cd: 0.3, hp: 110 });
+    else if (d.id === 'air' && Array.isArray(d.drops)) d.drops.forEach(dp => airDrops.push({ x: dp.x, y: dp.y, t: dp.t, col: d.col, own: rem.id, team: rem.team }));
+    else if (d.id === 'nuke') { nukeFlash = 0.7; shake = 14; sfx('boom'); for (let i = 0; i < 24; i++) splat(R(60, AW - 60), R(60, AH - 60), R(90, 150), d.col, rem.team, MODES[curModeIdx].id === 'TURF'); }
+  }
+}
+if (bc) bc.onmessage = e => handleNet(e.data);
+
+function updateNetBadge() {
+  const dot = document.getElementById('lbDot');
+  if (!dot) return;
+  dot.className = 'lbdot ' + (netState === 'online' ? 'on' : netState === 'connecting' ? 'wait' : '');
+}
+function connectSupabase(url, key, room) {
+  netDisconnect(true);
+  curNetRoom = (room || 'public').replace(/[^a-z0-9_-]/gi, '') || 'public';
+  if (!url || !key) { netState = 'idle'; updateNetBadge(); setNetStatus('No Supabase credentials — local tab sync only', '#ffd166'); return; }
+  const cleanHost = url.replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  const wsUrl = `wss://${cleanHost}/realtime/v1/websocket?apikey=${encodeURIComponent(key)}&vsn=1.0.0`;
+  wsTopic = 'realtime:pha-' + curNetRoom;
+  netState = 'connecting'; updateNetBadge();
+  setNetStatus('Connecting to ' + cleanHost + ' (room: ' + curNetRoom + ')...', '#ffd166');
+  try {
+    ws = new WebSocket(wsUrl);
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ topic: wsTopic, event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false } } }, ref: String(wsRef++) }));
+      wsHb = setInterval(() => {
+        if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(wsRef++) }));
+      }, 25000);
+    };
+    ws.onmessage = e => {
+      try {
+        const m = JSON.parse(e.data);
+        if (m.event === 'phx_reply' && m.topic === wsTopic) {
+          if (m.payload?.status === 'ok') {
+            netState = 'online'; updateNetBadge();
+            setNetStatus(`Online · ${cleanHost} · Room: ${curNetRoom}`, '#8f8');
+            say(`Online room: ${curNetRoom}`, '#8f8', 2.5);
+            if (me) netSend('state', packMyState());
+          } else {
+            netState = 'error'; updateNetBadge();
+            setNetStatus('Join rejected: ' + (m.payload?.response?.reason || 'check key/Realtime'), '#ff6b6b');
+          }
+        } else if (m.event === 'broadcast' && m.payload?.payload) {
+          handleNet(m.payload.payload);
+        }
+      } catch (err) {}
+    };
+    ws.onerror = () => { netState = 'error'; updateNetBadge(); setNetStatus('WebSocket error — check URL/key or network', '#ff6b6b'); };
+    ws.onclose = e => {
+      netState = 'idle'; updateNetBadge(); clearInterval(wsHb); wsHb = null;
+      setNetStatus(`Disconnected (code ${e.code})`, '#aaa');
+    };
+  } catch (e) { netState = 'error'; updateNetBadge(); setNetStatus('Connection failed', '#ff6b6b'); }
+}
+function netDisconnect(silent = false) {
+  netState = 'idle'; updateNetBadge(); clearInterval(wsHb); wsHb = null;
+  if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+  if (!silent) setNetStatus('Disconnected — local multi-tab sync active', '#aaa');
+}
+function setNetStatus(t, col = '#8f8') { const el = document.getElementById('netStatus'); if (el) { el.textContent = t; el.style.color = col; } }
+function getNetCreds() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('pha_net_v1') || '{}'); } catch (e) {}
+  const qRoom = new URLSearchParams(location.search).get('room');
+  return {
+    room: qRoom || saved.room || ONLINE_CFG.room || 'public',
+    url: saved.url || ONLINE_CFG.supabaseUrl,
+    key: saved.key || ONLINE_CFG.supabaseKey
+  };
+}
+function openNet() {
+  const c = getNetCreds();
+  document.getElementById('nRoom').value = c.room;
+  document.getElementById('nUrl').value = c.url;
+  document.getElementById('nKey').value = c.key;
+  document.getElementById('netModal').hidden = false;
+}
+function closeNet() { document.getElementById('netModal').hidden = true; }
+function resetNetDefaults() {
+  localStorage.removeItem('pha_net_v1');
+  document.getElementById('nRoom').value = ONLINE_CFG.room;
+  document.getElementById('nUrl').value = ONLINE_CFG.supabaseUrl;
+  document.getElementById('nKey').value = ONLINE_CFG.supabaseKey;
+}
+function saveAndConnectNet() {
+  const room = document.getElementById('nRoom').value.trim() || 'public';
+  const url = document.getElementById('nUrl').value.trim();
+  const key = document.getElementById('nKey').value.trim();
+  localStorage.setItem('pha_net_v1', JSON.stringify({ room, url, key }));
+  connectSupabase(url, key, room);
+  closeNet();
+}
+
+// ---------- Main Update Loop ----------
+let netT = 0, syncT = 0, lbT = 0;
+function update(dt) {
+  DT = dt; T0 += dt;
+  hitMarkT = Math.max(0, hitMarkT - dt); hurtT = Math.max(0, hurtT - dt);
+  radarT = Math.max(0, radarT - dt); nukeFlash = Math.max(0, nukeFlash - dt); shake = Math.max(0, shake - 22 * dt);
+  if (roundEndT > 0) { roundEndT -= dt; if (roundEndT <= 0) document.getElementById('roundEnd').hidden = true; }
+
+  if (isHost()) {
+    phaseT -= dt;
+    if (phaseT <= 0) {
+      if (phase === 'lobby') startMatch();
+      else startLobby(true);
+    }
+  }
+
+  const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+  if (me.dead > 0) {
+    me.dead -= dt;
+    if (me.dead <= 0) {
+      const sp = pickSpawn(me.team);
+      me.x = sp.x; me.y = sp.y; me.hp = 100; me.inv = 2.0;
+      me.ammo = [gunById(me.gun).mag, gunById(me.sec).mag]; me.rlT = 0;
+    }
+  } else if (!shopOpen && !typing) {
+    const w = curGun(me);
+    let dx = (key.KeyD || key.ArrowRight || joy.x > 0.35 ? 1 : 0) - (key.KeyA || key.ArrowLeft || joy.x < -0.35 ? 1 : 0);
+    let dy = (key.KeyS || key.ArrowDown || joy.y > 0.35 ? 1 : 0) - (key.KeyW || key.ArrowUp || joy.y < -0.35 ? 1 : 0);
+    const n = Math.hypot(dx, dy) || 1;
+    const sprint = (key.ShiftLeft || key.ShiftRight) && !mouseDown ? 1.24 : 1.0;
+    const speed = 195 * w.spd * sprint;
+    if (me.dashT > 0) {
+      me.dashT -= dt; me.x += me.dashVx * dt; me.y += me.dashVy * dt;
+    } else {
+      me.x += (dx / n) * speed * dt; me.y += (dy / n) * speed * dt;
+    }
+    hitObs(me, 11);
+    me.a = TOUCH ? touchAim() : Math.atan2((my - cv.height / 2) / Z + cam.y - me.y, (mx - cv.width / 2) / Z + cam.x - me.x);
+    if (mouseDown && me.rlT <= 0) { me.spinT += dt; fireGun(me); }
+    else me.spinT = Math.max(0, me.spinT - dt * 2);
+  }
+
+  const now = performance.now();
+  for (const p of players) {
+    p.cd = Math.max(0, p.cd - dt); p.inv = Math.max(0, p.inv - dt);
+    p.dashCd = Math.max(0, p.dashCd - dt); p.grenCd = Math.max(0, p.grenCd - dt);
+    if (p.rlT > 0) { p.rlT -= dt; if (p.rlT <= 0) { p.rlT = 0; p.ammo[p.slot] = curGun(p).mag; } }
+    if (p.burstLeft > 0) {
+      p.burstT -= dt;
+      if (p.burstT <= 0) {
+        const w = curGun(p); p.burstLeft--; p.burstT = 0.055;
+        spawnProj(p, w, p.a + R(-w.sp, w.sp));
+        if (p.id === me.id) sfx('shoot', 1.15);
+      }
+    }
+    if (p.burnT > 0 && p.dead <= 0) {
+      p.burnT -= dt; p.burnTick -= dt;
+      if (p.burnTick <= 0) {
+        p.burnTick = 0.45;
+        if (p.burnBy === me.id) applyDamage(p, p.burnBy, 7, '#ff7b00', false);
+      }
+    }
+    if (p.isRemote) {
+      p.x += (p.tx - p.x) * Math.min(1, 14 * dt); p.y += (p.ty - p.y) * Math.min(1, 14 * dt);
+      p.a += angd(p.a, p.ta) * Math.min(1, 14 * dt);
+    }
+  }
+  const prevLen = players.length;
+  players = players.filter(p => !p.isRemote || now - p.lastSeen < 7000);
+  if (players.length !== prevLen && phase === 'lobby') renderLobbyBar();
+
+  for (const p of players) if (p.dead <= 0 && p.hp < 100) p.hp = Math.min(100, p.hp + 4.5 * dt);
+
+  // Projectiles with 3-step anti-tunneling sweep
+  for (const b of bul) {
+    const sub = 3, sdt = dt / sub;
+    for (let s = 0; s < sub; s++) {
+      b.x += b.vx * sdt; b.y += b.vy * sdt; b.t -= sdt;
+      if (!b.arc && pointInObs(b.x, b.y, true)) {
+        b.t = 0;
+        if (b.aoe) explode(b);
+        else splat(b.x, b.y, 12, b.col, b.team, phase === 'match' && MODES[curModeIdx].id === 'TURF');
+        break;
+      }
+      if (!b.arc || b.t < 0.08) {
+        let hitSomething = false;
+        for (const p of players) {
+          if (p.dead > 0 || p.id === b.own) continue;
+          if (MODES[curModeIdx].team && p.team === b.team) continue;
+          if (b.hitIds && b.hitIds.has(p.id)) continue;
+          if (Math.hypot(p.x - b.x, p.y - b.y) < 13 + b.r * 0.5) {
+            hitSomething = true;
+            if (b.aoe) { b.t = 0; explode(b); break; }
+            if (b.own === me.id) applyDamage(p, b.own, b.dmg, b.col, b.burn);
+            if (b.hitIds) b.hitIds.add(p.id);
+            else { b.t = 0; break; }
+          }
+        }
+        for (const tr of turrets) {
+          if (tr.team === b.team && MODES[curModeIdx].team) continue;
+          if (tr.own === b.own) continue;
+          if (Math.hypot(tr.x - b.x, tr.y - b.y) < 14) {
+            tr.hp -= b.dmg; b.t = 0; hitSomething = true; break;
+          }
+        }
+        if (hitSomething && b.t <= 0) break;
+      }
+      if (b.t <= 0) {
+        if (b.aoe) explode(b);
+        else splat(b.x, b.y, R(11, 18), b.col, b.team, phase === 'match' && MODES[curModeIdx].id === 'TURF');
+        break;
+      }
+    }
+  }
+  bul = bul.filter(b => b.t > 0);
+
+  // Turrets
+  for (const tr of turrets) {
+    tr.life -= dt; tr.cd -= dt;
+    let best = null, bd = 460;
+    for (const o of players) {
+      if (o.dead > 0 || o.id === tr.own) continue;
+      if (MODES[curModeIdx].team && o.team === tr.team) continue;
+      const d = D(tr, o); if (d < bd && los(tr, o)) { bd = d; best = o; }
+    }
+    if (best) {
+      const ta = Math.atan2(best.y - tr.y, best.x - tr.x);
+      tr.a += angd(tr.a, ta) * Math.min(1, 12 * dt);
+      if (tr.cd <= 0 && Math.abs(angd(tr.a, ta)) < 0.25) {
+        tr.cd = 0.22;
+        bul.push({ x: tr.x + Math.cos(tr.a) * 16, y: tr.y + Math.sin(tr.a) * 16, vx: Math.cos(tr.a) * 860, vy: Math.sin(tr.a) * 860, t: 0.7, maxT: 0.7, own: tr.own, team: tr.team, dmg: 16, col: tr.col, r: 4 });
+      }
+    } else tr.a += dt * 0.9;
+  }
+  turrets = turrets.filter(t => t.life > 0 && t.hp > 0);
+
+  // Air Drops
+  for (const a of airDrops) {
+    a.t -= dt;
+    if (a.t <= 0) explode({ x: a.x, y: a.y, aoe: 112, dmg: 95, col: a.col, own: a.own, team: a.team });
+  }
+  airDrops = airDrops.filter(a => a.t > 0);
+
+  // KC Tags
+  for (const tg of tags) {
+    tg.life -= dt;
+    if (me.dead <= 0 && D(me, tg) <= 22) {
+      tg.life = 0;
+      if (me.team !== tg.team) {
+        teamScore[me.team]++; me.score += 100;
+        SAVE.credits += 35; addXP(30); bumpBounty('obj', 1); saveData();
+        say('TAG CONFIRMED! +35 cr', '#8f8', 2); sfx('chime');
+        netSend('tag_pick', { tid: tg.id, confirm: 1, team: me.team });
+      } else {
+        me.score += 40;
+        SAVE.credits += 15; say('TAG DENIED! +15 cr', '#4cc9f0', 2); sfx('hit', 1.3);
+        netSend('tag_pick', { tid: tg.id, confirm: 0, team: me.team });
+      }
+    }
+  }
+  tags = tags.filter(t => t.life > 0);
+
+  // Turf live percentage (host authoritative)
+  if (phase === 'match' && MODES[curModeIdx].id === 'TURF' && isHost()) {
+    const tot = Math.max(1, turfCounts[1] + turfCounts[2]);
+    teamScore[1] = Math.round((turfCounts[1] / tot) * 100);
+    teamScore[2] = Math.round((turfCounts[2] / tot) * 100);
+  }
+
+  for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.exp(-4 * dt); p.vy *= Math.exp(-4 * dt); p.t -= dt; }
+  parts = parts.filter(p => p.t > 0);
+  for (const f of floatTxt) { f.y += f.vy * dt; f.t -= dt; }
+  floatTxt = floatTxt.filter(f => f.t > 0);
+  for (const m of msgs) m.life -= dt; msgs = msgs.filter(m => m.life > 0);
+  for (const m of feed) m.life -= dt; feed = feed.filter(m => m.life > 0);
+
+  // Network sync (~11.5 Hz position updates, stays well inside Supabase free tier)
+  netT -= dt;
+  if (netT <= 0) { netT = 0.085; netSend('state', packMyState()); }
+  syncT -= dt;
+  if (syncT <= 0 && isHost()) {
+    syncT = 1.6;
+    netSend('round_sync', { phase, phaseT, curMapIdx, curModeIdx, teamScore, teams: Object.fromEntries(players.map(p => [p.id, p.team])) });
+  }
+  lbT -= dt;
+  if (lbT <= 0) { lbT = 0.25; updateLeaderboard(); if (tabOpen) renderBigTab(); }
+}
+
+// ---------- Rendering (Petty Larceny exact look) ----------
+function hip(b) {
+  const { x, y, w, h } = b, m = Math.min(w, h) / 2, hz = w >= h;
+  const a = [x + m, y + m], c = hz ? [x + w - m, y + m] : [x + m, y + h - m];
+  const f = (pts, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.fill(); };
+  if (hz) {
+    f([[x,y],[x+w,y],c,a],'rgba(255,255,255,.16)'); f([[x,y+h],[x+w,y+h],c,a],'rgba(0,0,0,.3)');
+    f([[x,y],[x,y+h],a],'rgba(255,255,255,.05)'); f([[x+w,y],[x+w,y+h],c],'rgba(0,0,0,.14)');
   } else {
-   const {data,error} = await db.auth.signInWithPassword({email,password});
-   if (error) authStatus.textContent = error.message;
-   else await handleSession(data.session);
+    f([[x,y],[x,y+h],c,a],'rgba(255,255,255,.16)'); f([[x+w,y],[x+w,y+h],c,a],'rgba(0,0,0,.3)');
+    f([[x,y],[x+w,y],a],'rgba(255,255,255,.05)'); f([[x,y+h],[x+w,y+h],c],'rgba(0,0,0,.14)');
   }
- } catch(error) {
-  authStatus.textContent = error.message || "Something went wrong.";
- } finally {
-  authSubmit.disabled = false;
- }
-});
+  g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]);
+  for (const q of hz ? [[x,y,a],[x,y+h,a],[x+w,y,c],[x+w,y+h,c]] : [[x,y,a],[x+w,y,a],[x,y+h,c],[x+w,y+h,c]]) { g.moveTo(q[0], q[1]); g.lineTo(q[2][0], q[2][1]); }
+  g.stroke(); g.fillStyle = '#3d2f2a'; g.fillRect(x + w * 0.68, y + h * 0.28, 9, 9);
+}
 
-document.getElementById("forgotPassword").addEventListener("click", async () => {
- const email = emailInput.value.trim();
- if (!email) {
-  authStatus.textContent = "Enter your email address first.";
-  return;
- }
- const {error} = await db.auth.resetPasswordForEmail(email,{
-  redirectTo:window.location.origin + window.location.pathname
- });
- authStatus.textContent = error ? error.message : "If an account exists, a password reset email will be sent.";
-});
-
-async function handleSession(session) {
- if (!session) {
-  currentUser=null;currentProfile=null;isAdmin=false;isModerator=false;isTimedOut=false;
-  clearInterval(refreshTimer);showAuth();return;
- }
-
- currentUser=session.user;
- isAdmin=currentUser.app_metadata?.role==="admin";
-
- const {data:profile,error:profileError}=await db.from("profiles")
-  .select("id,username").eq("id",currentUser.id).single();
-
- if(profileError||!profile) {
-  await db.auth.signOut();
-  showAuth("Could not load your member profile: "+(profileError?profileError.message:"Profile not found."));
-  return;
- }
- currentProfile=profile;
-
- const {data:banned,error:banError}=await db.rpc("is_user_banned");
- if(banError) {
-  showAuth("Could not verify account status: "+banError.message);
-  await db.auth.signOut();return;
- }
- if(banned===true) {
-  await db.auth.signOut();
-  showAuth("This account has been banned from Chat Lounge.");return;
- }
-
- const {data:moderatorData,error:moderatorError}=await db.rpc("is_chat_moderator");
- if(moderatorError) {
-  showAuth("Could not verify moderator permissions: "+moderatorError.message);
-  await db.auth.signOut();return;
- }
- isModerator=moderatorData===true;
-
- const {data:timeoutData,error:timeoutError}=await db.rpc("is_user_timed_out");
- if(timeoutError) {
-  showAuth("Could not verify timeout status: "+timeoutError.message);
-  await db.auth.signOut();return;
- }
- isTimedOut=timeoutData===true;
-
- document.getElementById("adminNavigation").classList.toggle("hidden",!isAdmin);
- document.getElementById("modNavigation").classList.toggle("hidden",!isModerator);
-
- showChat();
- showChatView();
- updateComposerStatus();
- await loadMessages();
-
- clearInterval(refreshTimer);
- refreshTimer=setInterval(async()=>{
-  if(!showingAdmin&&!showingMod) {
-   await checkTimeoutStatus();
-   await loadMessages();
+function drawPlayer(p) {
+  const w = curGun(p), pt = paintById(p.paint), pCol = w.rainbow ? hueHex(T0 * 240) : pt.pat === 'rainbow' ? hueHex(T0 * 200) : pt.col;
+  g.save(); g.translate(p.x, p.y);
+  if (p.inv > 0) {
+    g.strokeStyle = `rgba(255,255,255,${0.4 + Math.sin(T0 * 14) * 0.3})`; g.lineWidth = 3;
+    g.beginPath(); g.arc(0, 0, 17, 0, TAU); g.stroke();
+  } else if (p.id === me.id) {
+    g.strokeStyle = '#ffd16688'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 14, 0, TAU); g.stroke();
   }
- },3000);
+  g.rotate(p.a);
+  g.fillStyle = 'rgba(0,0,0,.32)'; g.beginPath(); g.arc(2, 2, 10, 0, TAU); g.fill();
+  const mv = p.lx !== undefined && Math.hypot(p.x - p.lx, p.y - p.ly) > 0.15; p.lx = p.x; p.ly = p.y;
+  const spr = pSprite(p);
+  g.drawImage(spr[mv ? Math.floor(T0 * 10 + (p.id.charCodeAt(2) || 0)) % 4 : 0], -14, -14, 36, 28);
+  for (let i = 0; i < w.rects.length; i++) {
+    const q = w.rects[i];
+    g.fillStyle = '#000'; g.fillRect(q[0] - 1, q[1] - 1, q[2] + 2, q[3] + 2);
+    g.fillStyle = (i === 0 && p.paint !== 'slate') ? pCol : q[4];
+    g.fillRect(q[0], q[1], q[2], q[3]);
+  }
+  if (p.cd > w.cd - 0.06) {
+    const q = w.rects[w.rects.length - 1], ex = q[0] + q[2] + 3;
+    g.fillStyle = pCol; g.beginPath(); g.arc(ex, 0, 7, 0, TAU); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(ex, 0, 3, 0, TAU); g.fill();
+  }
+  g.restore();
+
+  g.textAlign = 'center'; g.font = 'bold 11px system-ui';
+  g.fillStyle = '#000a'; g.fillRect(p.x - 16, p.y - 28, 32, 5);
+  const hpCol = MODES[curModeIdx].team ? (p.team === 1 ? '#ff4d5a' : '#4d96ff') : (p.id === me.id ? '#8f8' : '#ffd166');
+  g.fillStyle = hpCol; g.fillRect(p.x - 15, p.y - 27, 30 * cl(p.hp / 100, 0, 1), 3);
+  if (p.rlT > 0) {
+    const pct = 1 - p.rlT / w.rl;
+    g.fillStyle = '#ffd166'; g.fillRect(p.x - 15, p.y - 32, 30 * pct, 2.5);
+  }
+  g.fillStyle = p.id === me.id ? '#ffd166' : '#fff';
+  g.fillText(p.name, p.x, p.y - 33);
 }
 
-function updateComposerStatus() {
- const input=messageInput;
- const sendButton=document.querySelector("#messageForm button");
- input.disabled=isTimedOut;
- sendButton.disabled=isTimedOut;
- input.placeholder=isTimedOut
-  ?"You are timed out and cannot send messages"
-  :"Message #"+currentChannel;
- notice.textContent=isTimedOut
-  ?"You are timed out. You can still read messages."
-  :"Connected • Messages refresh automatically";
-}
+function draw() {
+  const cw = cv.width, ch = cv.height;
+  g.imageSmoothingEnabled = false;
+  const wGun = me ? curGun(me) : GUNS[0];
+  const baseZ = Math.min(cw, ch) < 700 ? 1.05 : 1.55;
+  const tZ = baseZ * (me && phase === 'match' ? wGun.zoom : 1.0);
+  Z += (tZ - Z) * 0.08;
+  if (me) {
+    const lookX = !shopOpen && !TOUCH ? ((mx - cw / 2) / Z) * 0.14 : 0;
+    const lookY = !shopOpen && !TOUCH ? ((my - ch / 2) / Z) * 0.14 : 0;
+    cam.x += (me.x + lookX - cam.x) * 0.15; cam.y += (me.y + lookY - cam.y) * 0.15;
+  }
+  const sx = shake > 0 ? R(-shake, shake) : 0, sy = shake > 0 ? R(-shake, shake) : 0;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#111'; g.fillRect(0, 0, cw, ch);
+  g.setTransform(Z, 0, 0, Z, cw / 2 - cam.x * Z + sx, ch / 2 - cam.y * Z + sy);
 
-async function checkTimeoutStatus() {
- if(!currentUser)return;
- const {data,error}=await db.rpc("is_user_timed_out");
- if(!error) {
-  isTimedOut=data===true;
-  updateComposerStatus();
- }
-}
+  const m = MAPS[curMapIdx];
+  g.fillStyle = PT[m.bg] || PT.road; g.fillRect(0, 0, AW, AH);
+  if (curGeo.roadStrip) {
+    const r = curGeo.roadStrip; g.fillStyle = PT.road; g.fillRect(r.x, r.y, r.w, r.h);
+    g.strokeStyle = '#d9c84a'; g.lineWidth = 3; g.setLineDash([16, 16]);
+    g.beginPath(); g.moveTo(0, r.y + r.h / 2); g.lineTo(AW, r.y + r.h / 2); g.stroke(); g.setLineDash([]);
+  }
+  if (curGeo.walkRects) for (const q of curGeo.walkRects) { g.fillStyle = PT.walk; g.fillRect(q[0], q[1], q[2], q[3]); g.strokeStyle = '#000'; g.lineWidth = 2; g.strokeRect(q[0], q[1], q[2], q[3]); }
+  if (curGeo.grassRects) for (const q of curGeo.grassRects) { g.fillStyle = PT.grass; g.fillRect(q[0], q[1], q[2], q[3]); g.strokeStyle = '#000'; g.lineWidth = 2; g.strokeRect(q[0], q[1], q[2], q[3]); }
+  if (curGeo.water) for (const q of curGeo.water) { g.fillStyle = '#2b6cb0'; g.fillRect(q.x, q.y, q.w, q.h); g.fillStyle = '#4aa3df'; g.fillRect(q.x, q.y + 8, q.w, 10); }
 
-function showChatView() {
- showingAdmin=false;showingMod=false;
- messagesBox.classList.remove("hidden");
- document.getElementById("composer").classList.remove("hidden");
- document.getElementById("adminPanel").classList.add("hidden");
- document.getElementById("modPanel").classList.add("hidden");
- document.getElementById("topIcon").textContent="#";
- document.getElementById("channelTitle").textContent=currentChannel;
- updateComposerStatus();
-}
+  if (MODES[curModeIdx].team) {
+    g.fillStyle = 'rgba(230,57,70,.16)'; g.fillRect(20, 120, 210, AH - 240);
+    g.fillStyle = 'rgba(58,134,255,.16)'; g.fillRect(AW - 230, 120, 210, AH - 240);
+    g.strokeStyle = '#e6394688'; g.lineWidth = 4; g.strokeRect(20, 120, 210, AH - 240);
+    g.strokeStyle = '#3a86ff88'; g.strokeRect(AW - 230, 120, 210, AH - 240);
+  }
+  if (m.id === 'solis') {
+    g.strokeStyle = '#d9c84a'; g.lineWidth = 3; g.setLineDash([14, 14]);
+    g.beginPath(); g.moveTo(0, AH / 2); g.lineTo(AW, AH / 2); g.moveTo(AW / 2, 0); g.lineTo(AW / 2, AH); g.stroke(); g.setLineDash([]);
+  }
+  g.drawImage(splatCv, 0, 0, AW, AH);
+  g.strokeStyle = '#000'; g.lineWidth = 10; g.strokeRect(0, 0, AW, AH);
 
-async function loadMessages() {
- if(!currentUser||showingAdmin||showingMod)return;
+  for (const tg of tags) {
+    const pulse = 1 + Math.sin(T0 * 9) * 0.16;
+    g.save(); g.translate(tg.x, tg.y); g.scale(pulse, pulse);
+    g.fillStyle = '#000'; g.beginPath(); g.arc(0, 0, 10, 0, TAU); g.fill();
+    g.fillStyle = tg.team === 1 ? '#ff4d5a' : '#4d96ff'; g.beginPath(); g.arc(0, 0, 7.5, 0, TAU); g.fill();
+    g.fillStyle = '#fff'; g.font = 'bold 9px system-ui'; g.textAlign = 'center'; g.fillText('★', 0, 3);
+    g.restore();
+  }
+  for (const a of airDrops) {
+    g.strokeStyle = a.col; g.lineWidth = 3;
+    g.beginPath(); g.arc(a.x, a.y, 112 * (1 - cl(a.t / 1.5, 0, 0.85)), 0, TAU); g.stroke();
+    g.fillStyle = a.col + '33'; g.beginPath(); g.arc(a.x, a.y, 112, 0, TAU); g.fill();
+  }
+  for (const tr of turrets) {
+    g.save(); g.translate(tr.x, tr.y);
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(2, 2, 13, 0, TAU); g.fill();
+    g.fillStyle = '#222'; g.fillRect(-10, -10, 20, 20);
+    g.fillStyle = tr.col; g.fillRect(-8, -8, 16, 16);
+    g.rotate(tr.a); g.fillStyle = '#000'; g.fillRect(0, -4, 18, 8); g.fillStyle = '#ccc'; g.fillRect(2, -2, 14, 4);
+    g.restore();
+  }
+  for (const p of players) if (p.dead <= 0) drawPlayer(p);
 
- const {data,error}=await db.from("messages")
-  .select("id,user_id,username,channel,content,created_at")
-  .eq("channel",currentChannel)
-  .order("created_at",{ascending:true})
-  .limit(100);
-
- if(error) {
-  notice.textContent="Database error: "+error.message;return;
- }
-
- messagesBox.replaceChildren();
-
- (data||[]).forEach(message=>{
-  const wrapper=document.createElement("div");
-  wrapper.className="message";
-
-  const avatar=document.createElement("div");
-  avatar.className="avatar";
-  avatar.textContent=(message.username||"?").charAt(0).toUpperCase();
-
-  const details=document.createElement("div");
-  const name=document.createElement("div");
-  name.className="message-name";
-  name.textContent=message.username||"Member";
-
-  const time=document.createElement("span");
-  time.className="message-time";
-  time.textContent=new Date(message.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-  name.appendChild(time);
-
-  const content=document.createElement("div");
-  content.className="message-content";
-  content.textContent=message.content;
-  details.append(name,content);
-
-  const canDelete=isAdmin||isModerator||message.user_id===currentUser.id;
-  if(canDelete) {
-   const deleteButton=document.createElement("button");
-   deleteButton.className="delete-button";
-   deleteButton.textContent=(isAdmin||isModerator)&&message.user_id!==currentUser.id
-    ?"Delete for everyone":"Delete my message";
-   deleteButton.addEventListener("click",()=>deleteMessage(message.id));
-   details.appendChild(deleteButton);
+  for (const b of bul) {
+    const sc = b.arc ? 1 + Math.sin(cl(b.t / b.maxT, 0, 1) * Math.PI) * 0.95 : 1;
+    if (b.arc) { g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.arc(b.x + 5, b.y + 8, b.r * 0.8, 0, TAU); g.fill(); }
+    g.fillStyle = '#000'; g.beginPath(); g.arc(b.x, b.y, b.r * sc + 1.2, 0, TAU); g.fill();
+    g.fillStyle = b.col; g.beginPath(); g.arc(b.x, b.y, b.r * sc, 0, TAU); g.fill();
+    g.fillStyle = '#fff9'; g.beginPath(); g.arc(b.x - 1, b.y - 1, b.r * sc * 0.38, 0, TAU); g.fill();
   }
 
-  wrapper.append(avatar,details);
-  messagesBox.appendChild(wrapper);
- });
+  for (const b of curGeo.obs) {
+    if (b.k === 'water') {
+      g.fillStyle = '#2b6cb0'; g.fillRect(b.x, b.y, b.w, b.h);
+      g.fillStyle = '#4aa3df'; g.fillRect(b.x + 8, b.y + 8, b.w - 16, Math.min(28, b.h / 4));
+      g.strokeStyle = '#e0d8a8'; g.lineWidth = 6; g.strokeRect(b.x, b.y, b.w, b.h);
+      continue;
+    }
+    const so = 4 + (b.f || 2) * 2.5;
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(b.x + so, b.y + so, b.w, b.h);
+    g.fillStyle = roof(b.c); g.fillRect(b.x, b.y, b.w, b.h);
+    g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(b.x, b.y, b.w, 3); g.fillRect(b.x, b.y, 3, b.h);
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(b.x, b.y + b.h - 3, b.w, 3); g.fillRect(b.x + b.w - 3, b.y, 3, b.h);
+    g.strokeStyle = '#000'; g.lineWidth = 2; g.strokeRect(b.x, b.y, b.w, b.h);
+    if (b.k === 'house') hip(b);
+    else if (b.k === 'cont') {
+      g.fillStyle = 'rgba(0,0,0,.22)';
+      if (b.w > b.h) for (let q = b.x + 12; q < b.x + b.w - 8; q += 16) g.fillRect(q, b.y + 4, 4, b.h - 8);
+      else for (let q = b.y + 12; q < b.y + b.h - 8; q += 16) g.fillRect(b.x + 4, q, b.w - 8, 4);
+    } else if (b.k === 'shop') {
+      for (let q = 0; q * 10 < b.w; q++) { g.fillStyle = q % 2 ? '#f1f1f1' : '#e63946'; g.fillRect(b.x + q * 10, b.y + b.h, Math.min(10, b.w - q * 10), 7); }
+      g.fillStyle = '#777'; g.fillRect(b.x + 10, b.y + 10, 18, 12);
+    } else if (b.k === 'tower') {
+      for (let q = 1; q <= Math.min(2, b.f / 2); q++) { g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; g.strokeRect(b.x + 12 * q, b.y + 12 * q, b.w - 24 * q, b.h - 24 * q); }
+      g.fillStyle = '#888'; g.fillRect(b.x + 12, b.y + 12, 16, 12); g.fillStyle = '#333'; g.fillRect(b.x + 16, b.y + 16, 8, 4);
+      if (b.heli) {
+        g.strokeStyle = '#ffd166'; g.lineWidth = 3; g.beginPath(); g.arc(b.x + b.w / 2, b.y + b.h / 2, 34, 0, TAU); g.stroke();
+        g.fillStyle = '#ffd166'; g.font = 'bold 30px system-ui'; g.textAlign = 'center'; g.fillText('H', b.x + b.w / 2, b.y + b.h / 2 + 10);
+      }
+    }
+  }
+  for (const c of curGeo.cars) {
+    const spr = carSpr(c.col);
+    g.save(); g.translate(c.x, c.y); g.rotate(c.a);
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-18, -8, 44, 24);
+    g.drawImage(spr, -22, -12, 44, 24); g.restore();
+  }
+  for (const tr of curGeo.trees) {
+    g.fillStyle = '#1d4a1a'; g.beginPath(); g.arc(tr[0], tr[1], tr[2] + 2, 0, TAU); g.fill();
+    g.fillStyle = '#2f6b2a'; g.beginPath(); g.arc(tr[0], tr[1], tr[2], 0, TAU); g.fill();
+    g.fillStyle = '#4d9a45'; g.fillRect(tr[0] - 4, tr[1] - 4, 5, 5);
+  }
+  for (const p of parts) { g.fillStyle = p.col; g.fillRect(p.x - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz); }
+  g.textAlign = 'center'; g.font = 'bold 13px system-ui';
+  for (const f of floatTxt) { g.globalAlpha = cl(f.t * 2, 0, 1); g.fillStyle = '#000'; g.fillText(f.txt, f.x + 1, f.y + 1); g.fillStyle = f.col; g.fillText(f.txt, f.x, f.y); }
+  g.globalAlpha = 1;
 
- messagesBox.scrollTop=messagesBox.scrollHeight;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  if (!started) return;
+
+  if (hurtT > 0) { g.fillStyle = `rgba(220,20,30,${hurtT * 1.1})`; g.fillRect(0, 0, cw, ch); }
+  if (nukeFlash > 0) { g.fillStyle = `rgba(255,255,255,${nukeFlash})`; g.fillRect(0, 0, cw, ch); }
+
+  g.textAlign = 'left'; g.font = 'bold 21px system-ui'; g.fillStyle = '#8f8';
+  g.fillText('$' + SAVE.credits.toLocaleString(), 18, 30);
+  g.fillStyle = '#ffd166'; g.font = 'bold 12px system-ui'; g.fillText('Lv.' + SAVE.lvl, 128, 28);
+  g.fillStyle = '#222'; g.fillRect(166, 20, 62, 7);
+  g.fillStyle = '#ffd166'; g.fillRect(166, 20, 62 * cl(SAVE.xp / (SAVE.lvl * 150), 0, 1), 7);
+  g.fillStyle = '#400'; g.fillRect(18, 38, 170, 11);
+  g.fillStyle = '#e63946'; g.fillRect(18, 38, 170 * cl(me.hp / 100, 0, 1), 11);
+  g.strokeStyle = '#000'; g.lineWidth = 1.5; g.strokeRect(18, 38, 170, 11);
+  g.font = 'bold 11px system-ui'; g.fillStyle = '#ccc';
+  g.fillText(`TAG ${me.tags} · STK ${me.streak} 🔥 · [B] GUNS`, 18, 66);
+
+  const mode = MODES[curModeIdx];
+  g.textAlign = 'center';
+  g.fillStyle = '#15171cd9'; g.fillRect(cw / 2 - 110, 10, 220, 44);
+  g.strokeStyle = phase === 'lobby' ? '#ffd166' : '#333'; g.lineWidth = 2; g.strokeRect(cw / 2 - 110, 10, 220, 44);
+  g.font = 'bold 24px system-ui'; g.fillStyle = phase === 'lobby' ? '#ffd166' : (phaseT < 30 ? '#ff595e' : '#fff');
+  g.fillText((phase === 'lobby' ? 'LOBBY ' : '') + fmtTime(phaseT), cw / 2, 36);
+  g.font = 'bold 10px system-ui'; g.fillStyle = '#aaa';
+  g.fillText(`${mode.n.toUpperCase()} · ${MAPS[curMapIdx].n.toUpperCase()}`, cw / 2, 49);
+  if (phase === 'match' && mode.team) {
+    const sfx2 = mode.id === 'TURF' ? '%' : '';
+    g.fillStyle = '#e63946'; g.fillRect(cw / 2 - 165, 16, 52, 26);
+    g.fillStyle = '#3a86ff'; g.fillRect(cw / 2 + 113, 16, 52, 26);
+    g.fillStyle = '#fff'; g.font = 'bold 15px system-ui';
+    g.fillText(teamScore[1] + sfx2, cw / 2 - 139, 34); g.fillText(teamScore[2] + sfx2, cw / 2 + 139, 34);
+  }
+
+  g.font = 'bold 15px system-ui';
+  msgs.forEach((mm, i) => { g.fillStyle = '#000b'; g.fillText(mm.t, cw / 2 + 1, 75 + i * 20); g.fillStyle = mm.c; g.fillText(mm.t, cw / 2, 74 + i * 20); });
+
+  if (me.dead > 0) {
+    g.fillStyle = '#0009'; g.fillRect(0, ch / 2 - 54, cw, 108);
+    g.fillStyle = '#ff4d5a'; g.font = 'bold 46px Impact,sans-serif'; g.fillText('TAGGED!', cw / 2, ch / 2 + 6);
+    g.fillStyle = '#fff'; g.font = 'bold 16px system-ui'; g.fillText(`Respawning in ${me.dead.toFixed(1)}s · Press B to change gun`, cw / 2, ch / 2 + 34);
+  }
+
+  const mw = 164, mh = 112, ox = 16, oy = ch - mh - 16;
+  if (!TOUCH) {
+    g.fillStyle = '#111d'; g.fillRect(ox, oy, mw, mh);
+    g.drawImage(splatCv, ox, oy, mw, mh);
+    for (const b of curGeo.obs) { g.fillStyle = b.k === 'water' ? '#2b6cb0' : '#777c'; g.fillRect(ox + (b.x / AW) * mw, oy + (b.y / AH) * mh, Math.max(2, (b.w / AW) * mw), Math.max(2, (b.h / AH) * mh)); }
+    for (const p of players) {
+      if (p.dead > 0) continue;
+      const isFoe = MODES[curModeIdx].team ? p.team !== me.team : p.id !== me.id;
+      if (isFoe && radarT <= 0 && D(p, me) > 480) continue;
+      g.fillStyle = p.id === me.id ? '#ffd166' : isFoe ? '#ff4d5a' : '#4cc9f0';
+      g.beginPath(); g.arc(ox + (p.x / AW) * mw, oy + (p.y / AH) * mh, p.id === me.id ? 3.5 : 2.6, 0, TAU); g.fill();
+    }
+    g.strokeStyle = radarT > 0 ? '#4cc9f0' : '#fff'; g.lineWidth = 2; g.strokeRect(ox, oy, mw, mh);
+    g.textAlign = 'left'; g.font = 'bold 11px system-ui';
+    feed.forEach((f, i) => { g.fillStyle = '#000b'; g.fillRect(ox, oy - 22 - (feed.length - 1 - i) * 18, Math.min(250, f.t.length * 6.5 + 12), 16); g.fillStyle = f.c; g.fillText(f.t, ox + 5, oy - 10 - (feed.length - 1 - i) * 18); });
+  }
+
+  if (!TOUCH) {
+    const rw = 210, rx = cw - rw - 16, ry = ch - 76;
+    g.fillStyle = '#15171ce6'; g.fillRect(rx, ry, rw, 60);
+    g.strokeStyle = '#333'; g.lineWidth = 2; g.strokeRect(rx, ry, rw, 60);
+    g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = 'bold 15px system-ui';
+    g.fillText(wGun.n, rx + rw - 10, ry + 22);
+    g.fillStyle = me.rlT > 0 ? '#ffd166' : '#8f8'; g.font = 'bold 14px system-ui';
+    g.fillText(me.rlT > 0 ? 'RELOADING...' : `${me.ammo[me.slot]} / ${wGun.mag}`, rx + rw - 10, ry + 42);
+    g.textAlign = 'left'; g.fillStyle = '#aaa'; g.font = 'bold 10px system-ui';
+    g.fillText(`[1/2] ${me.slot === 0 ? 'PRI' : 'SEC'}  [B] SHOP`, rx + 10, ry + 54);
+    const pSw = getPaintCol(paintById(me.paint), T0);
+    g.fillStyle = pSw; g.fillRect(rx + 10, ry + 12, 16, 16); g.strokeStyle = '#000'; g.strokeRect(rx + 10, ry + 12, 16, 16);
+    g.fillStyle = me.grenCd > 0 ? '#666' : '#ffd166'; g.font = 'bold 11px system-ui';
+    g.fillText(`[E] ${me.grenCd > 0 ? me.grenCd.toFixed(1) + 's' : 'BALLOON'}`, rx + 32, ry + 24);
+    g.fillStyle = me.dashCd > 0 ? '#666' : '#4cc9f0';
+    g.fillText(`[SPC] ${me.dashCd > 0 ? me.dashCd.toFixed(1) + 's' : 'DASH'}`, rx + 32, ry + 39);
+  }
+
+  if (phase === 'match' && !TOUCH) {
+    const sw = 76, gap = 6, totW = STREAKS.length * sw + (STREAKS.length - 1) * gap, sx0 = cw / 2 - totW / 2, sy0 = ch - 52;
+    STREAKS.forEach((st, i) => {
+      const rdy = me.streaksReady[st.id] > 0, x0 = sx0 + i * (sw + gap);
+      g.fillStyle = rdy ? '#3d3111f0' : '#15171cb8'; g.fillRect(x0, sy0, sw, 36);
+      g.strokeStyle = rdy ? '#ffd166' : '#333'; g.lineWidth = 2; g.strokeRect(x0, sy0, sw, 36);
+      g.textAlign = 'center'; g.font = 'bold 10px system-ui'; g.fillStyle = rdy ? '#ffd166' : '#777';
+      g.fillText(`[${i + 3}] ${st.k} TAG`, x0 + sw / 2, sy0 + 13);
+      g.font = 'bold 11px system-ui'; g.fillStyle = rdy ? '#fff' : '#888';
+      g.fillText(st.n.split(' ')[0] + (rdy ? ` x${me.streaksReady[st.id]}` : ''), x0 + sw / 2, sy0 + 28);
+    });
+  }
+
+  if (hitMarkT > 0 && !TOUCH) {
+    g.strokeStyle = '#ffd166'; g.lineWidth = 2.5;
+    g.beginPath();
+    g.moveTo(mx - 10, my - 10); g.lineTo(mx - 4, my - 4);
+    g.moveTo(mx + 10, my - 10); g.lineTo(mx + 4, my - 4);
+    g.moveTo(mx - 10, my + 10); g.lineTo(mx - 4, my + 4);
+    g.moveTo(mx + 10, my + 10); g.lineTo(mx + 4, my + 4);
+    g.stroke();
+  }
 }
 
-async function deleteMessage(messageId) {
- if(!currentUser)return;
- if(!confirm("Delete this message for everyone?"))return;
-
- const {error}=await db.from("messages").delete().eq("id",messageId);
- if(error) {
-  notice.textContent="Could not delete message: "+error.message;return;
- }
- await loadMessages();
+// ---------- Top-Right Leaderboard & Full Tab Board ----------
+function updateLeaderboard() {
+  if (!started) return;
+  const mode = MODES[curModeIdx];
+  document.getElementById('lbMode').textContent = `${mode.n} · ${MAPS[curMapIdx].n}`;
+  document.getElementById('lbMeta').innerHTML = `<i class="lbdot ${netState === 'online' ? 'on' : netState === 'connecting' ? 'wait' : ''}"></i>${players.length} / ${MAX_PLAYERS}`;
+  const lt = document.getElementById('lbTeams');
+  if (mode.team) {
+    const sf = mode.id === 'TURF' ? '%' : '';
+    lt.hidden = false;
+    lt.innerHTML = `<span style="background:${RED_COL}aa">RED ${teamScore[1]}${sf}</span><span style="background:${BLUE_COL}aa">BLU ${teamScore[2]}${sf}</span>`;
+  } else lt.hidden = true;
+  const sorted = [...players].sort((a, b) => b.score - a.score || b.tags - a.tags);
+  let show = sorted.slice(0, 8);
+  const myRank = sorted.findIndex(p => p.id === me.id);
+  if (myRank >= 8) show.push(me);
+  let html = show.map((p, i) => {
+    const rk = p.id === me.id && myRank >= 8 ? myRank + 1 : i + 1;
+    return `<div class="lbr ${p.id === me.id ? 'me' : ''}">
+      <span style="color:#888">${rk}</span>
+      <span class="dot" style="background:${teamColor(p)}"></span>
+      <span class="nm">${esc(p.name)}</span>
+      <span style="text-align:right">${p.tags}</span>
+      <span style="text-align:right;color:#ccc">${p.score}</span>
+      <span class="st">${p.streak >= 2 ? p.streak : ''}</span>
+    </div>`;
+  }).join('');
+  if (players.length < 2) {
+    html += `<div class="empty">Room: ${esc(curNetRoom)} · Waiting for players</div>`;
+  }
+  document.getElementById('lbRows').innerHTML = html;
+}
+function renderBigTab() {
+  const sorted = [...players].sort((a, b) => b.score - a.score || b.tags - a.tags);
+  document.getElementById('bigTab').innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:8px"><b style="color:#ffd166;font-size:16px">${MODES[curModeIdx].n} — ${MAPS[curMapIdx].n} · Room: ${esc(curNetRoom)}</b><span style="color:#aaa;font-size:12px">Release Tab to close</span></div>
+    <table><tr><th>#</th><th>Player</th><th>Team</th><th>Gun</th><th>Tags</th><th>Deaths</th><th>Streak</th><th>Score</th></tr>
+    ${sorted.map((p, i) => `<tr class="${p.id === me.id ? 'me' : ''}"><td>${i + 1}</td><td>${esc(p.name)}</td><td style="color:${teamColor(p)}">${MODES[curModeIdx].team ? (p.team === 1 ? 'RED' : 'BLU') : 'FFA'}</td><td>${gunById(p.gun).n}</td><td>${p.tags}</td><td>${p.deaths}</td><td>${p.streak}</td><td>${p.score}</td></tr>`).join('')}</table>`;
 }
 
-document.getElementById("messageForm").addEventListener("submit",async event=>{
- event.preventDefault();
- const content=messageInput.value.trim();
- if(!content||!currentUser||!currentProfile||isTimedOut)return;
-
- messageInput.disabled=true;
- const {error}=await db.from("messages").insert({
-  user_id:currentUser.id,
-  username:currentProfile.username,
-  channel:currentChannel,
-  content
- });
- messageInput.disabled=isTimedOut;
-
- if(error) {
-  notice.textContent=error.message.includes("timeout")
-   ?"You are timed out and cannot send messages."
-   :"Could not send: "+error.message;
-  await checkTimeoutStatus();
-  return;
- }
-
- messageInput.value="";
- await loadMessages();
- messageInput.focus();
-});
-
-document.querySelectorAll("[data-channel]").forEach(button=>{
- button.addEventListener("click",()=>{
-  if(showingAdmin||showingMod)showChatView();
-  document.querySelectorAll("[data-channel]").forEach(item=>item.classList.remove("active"));
-  button.classList.add("active");
-  currentChannel=button.dataset.channel;
-  document.getElementById("channelTitle").textContent=currentChannel;
-  messageInput.placeholder="Message #"+currentChannel;
-  loadMessages();
- });
-});
-
-document.getElementById("adminButton").addEventListener("click",async()=>{
- if(!isAdmin)return;
- showingAdmin=true;showingMod=false;
- messagesBox.classList.add("hidden");
- document.getElementById("composer").classList.add("hidden");
- document.getElementById("modPanel").classList.add("hidden");
- document.getElementById("adminPanel").classList.remove("hidden");
- document.getElementById("topIcon").textContent="⚙";
- document.getElementById("channelTitle").textContent="Admin Dashboard";
- notice.textContent="Administrator tools";
- await loadMembers();
-});
-
-document.getElementById("modButton").addEventListener("click",async()=>{
- if(!isModerator)return;
- showingMod=true;showingAdmin=false;
- messagesBox.classList.add("hidden");
- document.getElementById("composer").classList.add("hidden");
- document.getElementById("adminPanel").classList.add("hidden");
- document.getElementById("modPanel").classList.remove("hidden");
- document.getElementById("topIcon").textContent="🛡";
- document.getElementById("channelTitle").textContent="Moderator Panel";
- notice.textContent="Moderation tools";
- await loadModMembers();
-});
-
-document.getElementById("backToChat").addEventListener("click",async()=>{
- showChatView();await loadMessages();
-});
-document.getElementById("modBackToChat").addEventListener("click",async()=>{
- showChatView();await loadMessages();
-});
-document.getElementById("refreshMembers").addEventListener("click",loadMembers);
-document.getElementById("refreshModMembers").addEventListener("click",loadModMembers);
-
-async function loadMembers() {
- if(!isAdmin)return;
- const status=document.getElementById("adminStatus");
- const rows=document.getElementById("memberRows");
- status.textContent="Loading members...";
- rows.replaceChildren();
-
- const [{data:members,error:memberError},{data:roles,error:roleError}]=await Promise.all([
-  db.rpc("admin_list_members"),
-  db.rpc("mod_list_members")
- ]);
-
- if(memberError||roleError) {
-  status.textContent="Could not load members: "+(memberError||roleError).message;
-  return;
- }
-
- const roleMap=new Map((roles||[]).map(person=>[person.user_id,person]));
- status.textContent="Registered members: "+(members||[]).length;
-
- (members||[]).forEach(member=>{
-  const row=document.createElement("tr");
-  const roleInfo=roleMap.get(member.user_id);
-  const role=roleInfo?.role||"member";
-
-  const usernameCell=document.createElement("td");
-  usernameCell.textContent=member.username||"No username";
-
-  const emailCell=document.createElement("td");
-  emailCell.textContent=member.email||"Unavailable";
-
-  const dateCell=document.createElement("td");
-  dateCell.textContent=member.created_at?new Date(member.created_at).toLocaleDateString():"Unknown";
-
-  const statusCell=document.createElement("td");
-  if(!member.is_banned)statusCell.textContent="Active";
-  else if(member.ban_expires_at)statusCell.textContent="Banned until "+new Date(member.ban_expires_at).toLocaleString();
-  else statusCell.textContent="Permanently banned";
-
-  const roleCell=document.createElement("td");
-  roleCell.textContent=role.charAt(0).toUpperCase()+role.slice(1);
-
-  const roleControls=document.createElement("td");
-  if(member.user_id!==currentUser.id&&role!=="admin") {
-   const roleButton=document.createElement("button");
-   roleButton.className="role-button";
-   roleButton.textContent=role==="moderator"?"Remove Mod":"Make Mod";
-   roleButton.addEventListener("click",()=>changeModerator(member.user_id,member.username,role!=="moderator"));
-   roleControls.appendChild(roleButton);
+// ---------- Armory / Gun Choice UI (Press B) ----------
+function toggleShop() {
+  if (!started) return;
+  shopOpen = !shopOpen; mouseDown = false;
+  document.getElementById('shop').hidden = !shopOpen;
+  if (shopOpen) renderShop();
+}
+function setTab(t) {
+  shopTab = t;
+  document.querySelectorAll('#shopTabs .tab').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  renderShop();
+}
+function drawPreview() {
+  const pcv = document.getElementById('prevCv'); if (!pcv) return;
+  const x = pcv.getContext('2d'); x.imageSmoothingEnabled = false;
+  x.fillStyle = '#3f7d3a'; x.fillRect(0, 0, pcv.width, pcv.height);
+  const w = gunById(me.gun), pt = paintById(me.paint), pCol = w.rainbow ? hueHex(T0 * 240) : pt.col;
+  x.save(); x.translate(42, 40); x.scale(2, 2);
+  x.drawImage(pSprite(me)[0], -14, -14, 36, 28);
+  for (let i = 0; i < w.rects.length; i++) { const q = w.rects[i]; x.fillStyle = '#000'; x.fillRect(q[0] - 1, q[1] - 1, q[2] + 2, q[3] + 2); x.fillStyle = (i === 0 && me.paint !== 'slate') ? pCol : q[4]; x.fillRect(q[0], q[1], q[2], q[3]); }
+  x.restore();
+}
+function renderShop() {
+  document.getElementById('shopCr').textContent = '$' + SAVE.credits.toLocaleString();
+  const body = document.getElementById('shopBody');
+  if (shopTab === 'guns') {
+    const cats = ['All', 'Rifle', 'SMG', 'Shotgun', 'Sniper', 'Heavy', 'Launcher', 'Special', 'Secondary'];
+    const list = GUNS.filter(w => gunCat === 'All' || w.cat === gunCat);
+    body.innerHTML = `<div class="prev-wrap"><canvas id="prevCv" width="110" height="80"></canvas>
+      <div><b style="color:#ffd166">${gunById(me.gun).n}</b> <span style="color:#888">+</span> <b style="color:#4cc9f0">${gunById(me.sec).n}</b>
+      <div style="font-size:12px;color:#aaa;margin-top:4px">Paint: <b style="color:${paintById(me.paint).col}">${paintById(me.paint).n}</b> · Press <b>1/2</b> or scroll wheel to swap mid-match</div></div></div>
+      <div class="cats">${cats.map(c => `<button class="cat ${gunCat === c ? 'on' : ''}" onclick="gunCat='${c}';renderShop()">${c}</button>`).join('')}</div>
+      <div class="grid">${list.map(w => {
+        const own = SAVE.ownedGuns.includes(w.id), eq = w.sec ? me.sec === w.id : me.gun === w.id;
+        const dmgP = cl((w.dmg * w.k) / 130 * 100, 8, 100), rpmP = cl((1 / w.cd) / 18 * 100, 8, 100), rngP = cl((w.v * w.t) / 1800 * 100, 12, 100);
+        return `<div class="card ${eq ? (w.sec ? 'eq2' : 'eq') : ''}">
+          <div class="top"><b>${w.n}</b><span class="rar ${w.rar}">${w.rar}</span></div>
+          <div class="meta">${w.cat} · ${w.k > 1 ? w.k + 'x ' : ''}${w.dmg} DMG · Mag ${w.mag}${w.burst ? ' · Burst' : ''}${w.aoe ? ' · Splash' : ''}${w.pierce ? ' · Pierce' : ''}${w.burn ? ' · Burn' : ''}${w.dual ? ' · Dual' : ''}</div>
+          <div class="bars">
+            <div class="bar"><span style="width:28px">DMG</span><i><b style="width:${dmgP}%"></b></i></div>
+            <div class="bar"><span style="width:28px">RPM</span><i><b style="width:${rpmP}%"></b></i></div>
+            <div class="bar"><span style="width:28px">RNG</span><i><b style="width:${rngP}%"></b></i></div>
+          </div>
+          ${eq ? `<button class="btn sm alt" disabled>Equipped ${w.sec ? '[2]' : '[1]'}</button>`
+            : own ? `<button class="btn sm" onclick="equipGun('${w.id}')">Equip ${w.sec ? '[2]' : '[1]'}</button>`
+            : `<button class="btn sm grn" ${SAVE.credits < w.cost ? 'disabled' : ''} onclick="buyGun('${w.id}')">Buy $${w.cost.toLocaleString()}</button>`}
+        </div>`;
+      }).join('')}</div>`;
+    drawPreview();
+  } else if (shopTab === 'paints') {
+    body.innerHTML = `<div class="grid">${PAINTS.map(pt => {
+      const own = SAVE.ownedPaints.includes(pt.id), eq = me.paint === pt.id;
+      const bg = pt.pat === 'rainbow' ? 'linear-gradient(90deg,#ff006e,#ffbe0b,#3a86ff,#06d6a0)' : pt.pat === 'shift' ? `linear-gradient(90deg,${pt.col},#f72585)` : pt.col;
+      return `<div class="card ${eq ? 'eq' : ''}">
+        <div class="swatch" style="background:${bg}">${pt.n}</div>
+        <div class="top"><span class="rar ${pt.rar}">${pt.rar}</span><small style="color:#aaa">${pt.cost ? '$' + pt.cost : 'FREE'}</small></div>
+        ${eq ? '<button class="btn sm alt" disabled>Active</button>'
+          : own ? `<button class="btn sm" onclick="equipPaint('${pt.id}')">Apply</button>`
+          : `<button class="btn sm grn" ${SAVE.credits < pt.cost ? 'disabled' : ''} onclick="buyPaint('${pt.id}')">Unlock $${pt.cost}</button>`}
+      </div>`;
+    }).join('')}</div>`;
+  } else if (shopTab === 'crates') {
+    body.innerHTML = `<div id="roulette"><div id="rTrack"></div><div id="rLine"></div></div>
+      <div id="crateRes" style="text-align:center;font-weight:800;min-height:22px;color:#ffd166">${esc(lastCrateMsg)}</div>
+      <div class="grid">${CRATES.map(cr => `<div class="card">
+        <div class="top"><b>${cr.n}</b><span style="color:#8f8;font-weight:800">$${cr.cost}</span></div>
+        <div class="meta">${cr.desc}<br>Duplicate refund: +$${cr.dupe}</div>
+        <button class="btn sm" ${rollingCrate || SAVE.credits < cr.cost ? 'disabled' : ''} onclick="openCrate('${cr.id}')">Open Case</button>
+      </div>`).join('')}</div>`;
+  } else if (shopTab === 'streaks') {
+    body.innerHTML = `<div class="grid">${STREAKS.map((st, i) => `<div class="card">
+      <div class="top"><b>[${i + 3}] ${st.n}</b><span class="rar Legendary">${st.k} TAGS</span></div>
+      <div class="meta">${st.desc}</div>
+      <div style="font-size:12px;color:${me.streaksReady[st.id] ? '#8f8' : '#888'}">Ready: <b>${me.streaksReady[st.id] || 0}</b></div>
+      <button class="btn sm" ${!me.streaksReady[st.id] || phase !== 'match' ? 'disabled' : ''} onclick="useStreak('${st.id}');toggleShop()">Activate</button>
+    </div>`).join('')}</div>`;
+  } else if (shopTab === 'bounties') {
+    body.innerHTML = `<div class="grid">${SAVE.bounties.map(b => `<div class="card ${b.claimed ? 'eq' : ''}">
+      <div class="top"><b>${b.desc}</b><span style="color:#8f8;font-weight:800">+$${b.reward}</span></div>
+      <div class="bar"><span style="width:45px;font-size:11px">${b.prog}/${b.goal}</span><i><b style="width:${(b.prog / b.goal) * 100}%;background:${b.claimed ? '#8f8' : '#ffd166'}"></b></i></div>
+      <div class="meta">${b.claimed ? 'Completed!' : 'In progress'}</div>
+    </div>`).join('')}</div>
+    <div style="margin-top:6px"><button class="btn sm alt" onclick="SAVE.bounties=genBounties();saveData();renderShop()">Refresh Bounties</button></div>`;
   } else {
-   roleControls.textContent=member.user_id===currentUser.id?"Your account":"Administrator";
+    const kd = (SAVE.totalTags / Math.max(1, SAVE.totalDeaths)).toFixed(2);
+    body.innerHTML = `<div class="grid">
+      <div class="card"><small style="color:#888">LEVEL</small><b style="font-size:22px;color:#ffd166">Lv.${SAVE.lvl}</b><small>${SAVE.xp} / ${SAVE.lvl * 150} XP</small></div>
+      <div class="card"><small style="color:#888">TOTAL TAGS</small><b style="font-size:22px">${SAVE.totalTags}</b><small>K/D: ${kd}</small></div>
+      <div class="card"><small style="color:#888">MATCH WINS</small><b style="font-size:22px;color:#8f8">${SAVE.totalWins}</b><small>Best Streak: 🔥 ${SAVE.bestStreak}</small></div>
+      <div class="card"><small style="color:#888">COLLECTION</small><b style="font-size:22px">${SAVE.ownedGuns.length}/${GUNS.length} Guns</b><small>${SAVE.ownedPaints.length}/${PAINTS.length} Paints</small></div>
+    </div>`;
   }
+}
+function buyGun(id) {
+  const w = gunById(id); if (SAVE.credits < w.cost || SAVE.ownedGuns.includes(id)) return;
+  SAVE.credits -= w.cost; SAVE.ownedGuns.push(id); equipGun(id); sfx('chime');
+}
+function equipGun(id) {
+  const w = gunById(id); if (!SAVE.ownedGuns.includes(id)) return;
+  if (w.sec) { me.sec = id; SAVE.eqSec = id; me.ammo[1] = w.mag; me.slot = 1; }
+  else { me.gun = id; SAVE.eqGun = id; me.ammo[0] = w.mag; me.slot = 0; }
+  me.rlT = 0; saveData(); renderShop();
+}
+function buyPaint(id) {
+  const p = paintById(id); if (SAVE.credits < p.cost || SAVE.ownedPaints.includes(id)) return;
+  SAVE.credits -= p.cost; SAVE.ownedPaints.push(id); equipPaint(id); sfx('chime');
+}
+function equipPaint(id) { me.paint = id; SAVE.eqPaint = id; saveData(); renderShop(); }
+function rollPaint(cr) {
+  let r = Math.random() * 100, rar = 'Common';
+  for (const [k, v] of Object.entries(cr.w)) { r -= v; if (r <= 0) { rar = k; break; } }
+  const pool = PAINTS.filter(p => p.rar === rar);
+  return pick(pool.length ? pool : PAINTS);
+}
+function openCrate(cid) {
+  if (rollingCrate) return;
+  const cr = CRATES.find(c => c.id === cid); if (!cr || SAVE.credits < cr.cost) return;
+  SAVE.credits -= cr.cost; rollingCrate = true; lastCrateMsg = 'Rolling ' + cr.n + '...';
+  document.getElementById('shopCr').textContent = '$' + SAVE.credits.toLocaleString();
+  const resEl = document.getElementById('crateRes'); if (resEl) resEl.textContent = lastCrateMsg;
+  const track = document.getElementById('rTrack'), items = [];
+  for (let i = 0; i < 36; i++) items.push(rollPaint(cr));
+  const win = items[29];
+  track.style.transition = 'none'; track.style.transform = 'translateX(0px)';
+  track.innerHTML = items.map(pt => `<div class="rItem" style="background:${pt.pat === 'rainbow' ? 'linear-gradient(90deg,#ff006e,#ffbe0b,#3a86ff)' : pt.col}"><span>${pt.n}</span><small>${pt.rar}</small></div>`).join('');
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const rl = document.getElementById('roulette'); if (!rl) return;
+    const off = 29 * 116 - rl.clientWidth / 2 + 58 + R(-24, 24);
+    track.style.transition = 'transform 3.2s cubic-bezier(.12,.8,.22,1)';
+    track.style.transform = `translateX(${-off}px)`;
+  }));
+  setTimeout(() => {
+    rollingCrate = false;
+    if (SAVE.ownedPaints.includes(win.id)) {
+      SAVE.credits += cr.dupe;
+      lastCrateMsg = `Got duplicate ${win.n} (${win.rar}) — Refunded +$${cr.dupe}!`;
+    } else {
+      SAVE.ownedPaints.push(win.id); equipPaint(win.id);
+      lastCrateMsg = `UNLOCKED: ${win.n} (${win.rar})! Applied automatically.`;
+    }
+    sfx('chime'); saveData();
+    if (shopOpen && shopTab === 'crates') renderShop();
+  }, 3350);
+}
 
-  const actionCell=document.createElement("td");
-  if(member.user_id===currentUser.id) {
-   actionCell.textContent="Your account";
-  } else if(member.is_banned) {
-   const unbanButton=document.createElement("button");
-   unbanButton.className="unban-button";
-   unbanButton.textContent="Unban";
-   unbanButton.addEventListener("click",()=>unbanMember(member.user_id,member.username));
-   actionCell.appendChild(unbanButton);
-  } else {
-   const controls=document.createElement("div");
-   controls.className="ban-controls";
-   const durationInput=document.createElement("input");
-   durationInput.type="text";
-   durationInput.placeholder="Example: 3 days";
-   durationInput.value="1 hour";
-   durationInput.setAttribute("aria-label","Ban duration");
-
-   const banButton=document.createElement("button");
-   banButton.className="ban-button";
-   banButton.textContent="Ban";
-   banButton.addEventListener("click",()=>banMember(member.user_id,member.username,durationInput.value));
-   controls.append(durationInput,banButton);
-   actionCell.appendChild(controls);
+// ---------- Touch Controls (Petty Larceny exact layout) ----------
+const TOUCH = 'ontouchstart' in window || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0);
+const joy = { x: 0, y: 0, on: 0 };
+function touchAim() {
+  if (mouseDown) {
+    let b = null, bd = 540;
+    for (const o of players) { if (o.id === me.id || o.dead > 0 || (MODES[curModeIdx].team && o.team === me.team)) continue; const d = D(o, me); if (d < bd && los(me, o)) { bd = d; b = o; } }
+    if (b) return Math.atan2(b.y - me.y, b.x - me.x);
   }
-
-  row.append(usernameCell,emailCell,dateCell,statusCell,roleCell,roleControls,actionCell);
-  rows.appendChild(row);
- });
+  if (joy.on && Math.abs(joy.x) + Math.abs(joy.y) > 0.25) return Math.atan2(joy.y, joy.x);
+  return me.a;
+}
+if (TOUCH) {
+  const tc = document.createElement('div'); tc.id = 'tc'; document.body.appendChild(tc);
+  const mkb = (t, cs, dn, up) => {
+    const b = document.createElement('div'); b.className = 'tb'; b.textContent = t; b.style.cssText = cs; tc.appendChild(b);
+    b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); dn(); });
+    const u = e => { e.preventDefault(); up && up(); };
+    b.addEventListener('pointerup', u); b.addEventListener('pointercancel', u);
+  };
+  mkb('FIRE', 'right:22px;bottom:26px;width:96px;height:96px;background:rgba(214,40,40,.42)', () => { initAudio(); mouseDown = true; }, () => { mouseDown = false; });
+  mkb('GUNS', 'right:30px;bottom:136px;width:64px;height:64px', () => toggleShop());
+  mkb('RLD', 'right:132px;bottom:34px;width:62px;height:62px', () => startReload(me));
+  mkb('BOMB', 'right:132px;bottom:110px;width:62px;height:62px', () => throwGrenade(me));
+  mkb('SWAP', 'right:206px;bottom:34px;width:58px;height:58px', () => { me.slot = 1 - me.slot; me.rlT = 0; });
+  const jb = document.createElement('div'); jb.className = 'tb'; jb.style.cssText = 'left:22px;bottom:24px;width:136px;height:136px';
+  const kn = document.createElement('div'); kn.style.cssText = 'position:absolute;left:43px;top:43px;width:50px;height:50px;border-radius:50%;background:#fff8';
+  jb.appendChild(kn); tc.appendChild(jb);
+  const mv = e => {
+    const r = jb.getBoundingClientRect(); let dx = e.clientX - (r.left + 68), dy = e.clientY - (r.top + 68);
+    const d = Math.hypot(dx, dy) || 1, m = Math.min(d, 52); dx = dx / d * m; dy = dy / d * m;
+    joy.x = dx / 52; joy.y = dy / 52; joy.on = 1; kn.style.transform = `translate(${dx}px,${dy}px)`;
+  };
+  jb.addEventListener('pointerdown', e => { e.preventDefault(); jb.setPointerCapture(e.pointerId); mv(e); });
+  jb.addEventListener('pointermove', e => { if (joy.on) mv(e); });
+  const ju = () => { joy.x = joy.y = joy.on = 0; kn.style.transform = ''; };
+  jb.addEventListener('pointerup', ju); jb.addEventListener('pointercancel', ju);
 }
 
-async function changeModerator(userId,username,enable) {
- if(!isAdmin)return;
- const action=enable?"make a moderator":"remove moderator permissions from";
- if(!confirm("Are you sure you want to "+action+" "+username+"?"))return;
-
- const {error}=await db.rpc("set_moderator",{
-  target_user_id:userId,
-  enable_moderator:enable
- });
- if(error) {
-  document.getElementById("adminStatus").textContent="Could not update role: "+error.message;
-  return;
- }
- await loadMembers();
-}
-
-function parseDuration(input) {
- const match=input.trim().toLowerCase().match(/^(\d+(?:\.\d+)?)\s*(minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mos?|years?|yrs?|y)$/);
- if(!match)return null;
-
- const amount=Number(match[1]);
- const unit=match[2];
- const multipliers={
-  m:60,minute:60,minutes:60,min:60,mins:60,
-  h:3600,hour:3600,hours:3600,hr:3600,hrs:3600,
-  d:86400,day:86400,days:86400,
-  w:604800,week:604800,weeks:604800,
-  mo:2592000,mos:2592000,month:2592000,months:2592000,
-  y:31536000,yr:31536000,yrs:31536000,year:31536000,years:31536000
- };
- const seconds=Math.floor(amount*multipliers[unit]);
- if(!Number.isSafeInteger(seconds)||seconds<60||seconds>31536000)return null;
- return seconds;
-}
-
-async function loadModMembers() {
- if(!isModerator)return;
- const status=document.getElementById("modStatus");
- const rows=document.getElementById("modMemberRows");
- status.textContent="Loading members...";
- rows.replaceChildren();
-
- const {data,error}=await db.rpc("mod_list_members");
- if(error) {
-  status.textContent="Could not load members: "+error.message;
-  return;
- }
- status.textContent="Members: "+(data||[]).length;
-
- (data||[]).forEach(member=>{
-  const row=document.createElement("tr");
-
-  const usernameCell=document.createElement("td");
-  usernameCell.textContent=member.username||"No username";
-
-  const roleCell=document.createElement("td");
-  roleCell.textContent=member.role;
-
-  const timeoutCell=document.createElement("td");
-  timeoutCell.textContent=member.is_timed_out
-   ?"Timed out until "+new Date(member.timeout_expires_at).toLocaleString()
-   :"Active";
-
-  const actionCell=document.createElement("td");
-
-  if(member.role==="member"&&member.user_id!==currentUser.id) {
-   const controls=document.createElement("div");
-   controls.className="timeout-controls";
-
-   const durationInput=document.createElement("input");
-   durationInput.type="text";
-   durationInput.placeholder="Example: 30 minutes";
-   durationInput.value="30 minutes";
-
-   const timeoutButton=document.createElement("button");
-   timeoutButton.className="ban-button";
-   timeoutButton.textContent="Time out";
-   timeoutButton.addEventListener("click",()=>timeoutMember(
-    member.user_id,member.username,durationInput.value
-   ));
-
-   controls.append(durationInput,timeoutButton);
-   actionCell.appendChild(controls);
-  } else {
-   actionCell.textContent=member.role==="admin"?"Protected administrator":
-    member.role==="moderator"?"Protected moderator":"Your account";
+// ---------- Input Listeners ----------
+addEventListener('keydown', e => {
+  const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
+  if (typing) return;
+  key[e.code] = 1;
+  if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (!started) return;
+  if (e.code === 'KeyB' && !e.repeat) toggleShop();
+  if (e.code === 'Escape') { if (shopOpen) toggleShop(); closeNet(); }
+  if (e.code === 'KeyM' && !e.repeat) toggleMute();
+  if (e.code === 'Tab') { tabOpen = true; document.getElementById('bigTab').hidden = false; renderBigTab(); }
+  if (shopOpen) return;
+  if (e.code === 'KeyR') startReload(me);
+  if (e.code === 'Digit1') { me.slot = 0; me.rlT = 0; }
+  if (e.code === 'Digit2') { me.slot = 1; me.rlT = 0; }
+  if (e.code === 'Digit3') useStreak('radar');
+  if (e.code === 'Digit4') useStreak('turret');
+  if (e.code === 'Digit5') useStreak('air');
+  if (e.code === 'Digit6') useStreak('nuke');
+  if (e.code === 'KeyE') throwGrenade(me);
+  if (e.code === 'Space' && !e.repeat && me.dashCd <= 0 && me.dead <= 0) {
+    let dx = (key.KeyD || key.ArrowRight ? 1 : 0) - (key.KeyA || key.ArrowLeft ? 1 : 0);
+    let dy = (key.KeyS || key.ArrowDown ? 1 : 0) - (key.KeyW || key.ArrowUp ? 1 : 0);
+    if (!dx && !dy) { dx = Math.cos(me.a); dy = Math.sin(me.a); }
+    const n = Math.hypot(dx, dy) || 1;
+    me.dashVx = (dx / n) * 580; me.dashVy = (dy / n) * 580; me.dashT = 0.14; me.dashCd = 2.6;
   }
-
-  row.append(usernameCell,roleCell,timeoutCell,actionCell);
-  rows.appendChild(row);
- });
-}
-
-async function timeoutMember(userId,username,durationText) {
- if(!isModerator)return;
- const seconds=parseDuration(durationText);
- if(!seconds) {
-  document.getElementById("modStatus").textContent=
-   "Enter a valid duration from 1 minute to 365 days, such as 30 minutes or 2 days.";
-  return;
- }
- if(!confirm("Time out "+username+" for "+durationText+"?"))return;
-
- const {error}=await db.rpc("timeout_member",{
-  target_user_id:userId,
-  duration_seconds:seconds
- });
- if(error) {
-  document.getElementById("modStatus").textContent="Could not time out member: "+error.message;
-  return;
- }
- await loadModMembers();
-}
-
-async function banMember(userId,username,duration) {
- if(!isAdmin)return;
- const input=duration.trim().toLowerCase();
- let expiresAt=null;
- let description="permanently";
-
- if(input!=="permanent") {
-  const seconds=parseDuration(input);
-  if(!seconds) {
-   document.getElementById("adminStatus").textContent=
-    "Enter a valid duration from 1 minute to 365 days, or type permanent.";
-   return;
-  }
-  expiresAt=new Date(Date.now()+seconds*1000).toISOString();
-  description=input;
- }
- if(!confirm("Ban "+username+" for "+description+"?"))return;
-
- const {error}=await db.from("banned_users").upsert({
-  user_id:userId,
-  reason:"Banned by an administrator",
-  banned_at:new Date().toISOString(),
-  expires_at:expiresAt
- },{onConflict:"user_id"});
-
- if(error) {
-  document.getElementById("adminStatus").textContent="Could not ban member: "+error.message;
-  return;
- }
- await loadMembers();
-}
-
-async function unbanMember(userId,username) {
- if(!isAdmin)return;
- if(!confirm("Unban "+(username||"this member")+"?"))return;
- const {error}=await db.from("banned_users").delete().eq("user_id",userId);
- if(error) {
-  document.getElementById("adminStatus").textContent="Could not unban member: "+error.message;
-  return;
- }
- await loadMembers();
-}
-
-document.getElementById("logoutButton").addEventListener("click",async()=>{
- await db.auth.signOut();
- clearInterval(refreshTimer);
- showAuth("You have logged out.");
 });
-
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="PASSWORD_RECOVERY") {
-  recoveryMode=true;signupMode=false;
-  usernameInput.classList.add("hidden");
-  document.getElementById("switchAuth").classList.add("hidden");
-  document.getElementById("forgotPassword").classList.add("hidden");
-  passwordInput.value="";
-  passwordInput.placeholder="Enter your new password";
-  passwordInput.autocomplete="new-password";
-  document.getElementById("authDescription").textContent="Choose a new password.";
-  authSubmit.textContent="Update Password";
-  showAuth("Enter a new password with at least 8 characters.");
-  return;
- }
-
- if(event==="SIGNED_OUT") {
-  currentUser=null;currentProfile=null;isAdmin=false;isModerator=false;isTimedOut=false;
-  clearInterval(refreshTimer);showAuth();return;
- }
-
- if(event==="SIGNED_IN"||event==="INITIAL_SESSION") {
-  if(session)setTimeout(()=>handleSession(session),0);
- }
+addEventListener('keyup', e => {
+  key[e.code] = 0;
+  if (e.code === 'Tab') { tabOpen = false; document.getElementById('bigTab').hidden = true; }
 });
+addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+addEventListener('wheel', e => {
+  if (!started || shopOpen) return;
+  me.slot = me.slot === 0 ? 1 : 0; me.rlT = 0;
+}, { passive: true });
+cv.addEventListener('mousedown', e => {
+  initAudio();
+  if (TOUCH || shopOpen) return;
+  if (e.button === 2) throwGrenade(me);
+  else mouseDown = true;
+});
+addEventListener('mouseup', () => { mouseDown = false; });
+cv.addEventListener('contextmenu', e => e.preventDefault());
 
-(async function start(){
- const {data}=await db.auth.getSession();
- if(data.session)await handleSession(data.session);
- else showAuth();
-})();
+// ---------- Boot ----------
+loadSave();
+loadMap(0);
+document.getElementById('playBtn').onclick = () => {
+  initAudio();
+  const nm = document.getElementById('nameIn').value.trim().slice(0, 16) || 'Player';
+  SAVE.name = nm; saveData();
+  document.getElementById('intro').hidden = true;
+  document.getElementById('lb').hidden = false;
+  me = mkPlayer({ id: myId, name: nm, team: 1, gun: SAVE.eqGun, sec: SAVE.eqSec, paint: SAVE.eqPaint });
+  players = [me];
+  cam.x = me.x; cam.y = me.y;
+  started = true;
+  startLobby(false);
+  say('Press B for Guns, Paints & Crates!', '#ffd166', 4.5);
+  const c = getNetCreds();
+  curNetRoom = c.room;
+  if (c.url && c.key && ONLINE_CFG.autoConnect) connectSupabase(c.url, c.key, c.room);
+};
+
+let last = performance.now();
+(function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (started) try { update(dt); } catch (e) { console.error(e); }
+  try { draw(); } catch (e) { console.error(e); }
+})(last);
 </script>
 </body>
 </html>
